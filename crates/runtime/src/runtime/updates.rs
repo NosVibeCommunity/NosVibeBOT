@@ -13,6 +13,7 @@ use std::{
     time::Duration,
 };
 
+use serde::{Deserialize, Serialize};
 use velopack::{
     UpdateCheck, UpdateInfo, UpdateManager, UpdateOptions, VelopackAsset, VelopackAssetFeed,
     bundle::Manifest,
@@ -92,18 +93,26 @@ fn manager(channel: UpdateChannel) -> Result<UpdateManager, velopack::Error> {
         // Dev: a dev release is a pre-release, and the newest one is among the newest ten.
         None => Box::new(GithubSource::new(REPOSITORY, None, true)),
     };
-    let source: Box<dyn UpdateSource> = if switching { Box::new(WholePackages(source)) } else { source };
-    UpdateManager::new_boxed(source, Some(options), None)
+    UpdateManager::new_boxed(Box::new(Feed { source, whole_only: switching }), Some(options), None)
 }
 
-/// A feed without its delta packages: those patch the version before them in the same
-/// channel, which is not what is installed after a change of channel.
-struct WholePackages(Box<dyn UpdateSource>);
+/// The releases of a channel, as NosVibeBOT asks for them.
+struct Feed {
+    source: Box<dyn UpdateSource>,
+    /// Without delta packages: those patch the version before them in the same channel,
+    /// which is not what is installed after a change of channel.
+    whole_only: bool,
+}
 
-impl UpdateSource for WholePackages {
-    fn get_release_feed(&self, channel: &str, app: &Manifest, staged_user_id: &str) -> Result<VelopackAssetFeed, velopack::Error> {
-        let mut feed = self.0.get_release_feed(channel, app, staged_user_id)?;
-        feed.Assets.retain(|asset| !asset.Type.eq_ignore_ascii_case("Delta"));
+impl UpdateSource for Feed {
+    fn get_release_feed(&self, channel: &str, app: &Manifest, _staged_user_id: &str) -> Result<VelopackAssetFeed, velopack::Error> {
+        // Velopack would send a random id of this installation along (for releases rolled
+        // out to some installations first): with it, every check of one player could be told
+        // apart from the others'. Nothing about the player is sent, so none is.
+        let mut feed = self.source.get_release_feed(channel, app, "")?;
+        if self.whole_only {
+            feed.Assets.retain(|asset| !asset.Type.eq_ignore_ascii_case("Delta"));
+        }
         Ok(feed)
     }
 
@@ -113,7 +122,7 @@ impl UpdateSource for WholePackages {
         local_file: &Path,
         progress: Option<Sender<i16>>,
     ) -> Result<(), velopack::Error> {
-        self.0.download_release_entry(asset, local_file, progress)
+        self.source.download_release_entry(asset, local_file, progress)
     }
 }
 
@@ -139,23 +148,106 @@ fn is_downloaded(update: &UpdateInfo) -> bool {
         .is_ok_and(|locator| locator.get_packages_dir().join(&update.TargetFullRelease.FileName).is_file())
 }
 
-/// Installs the update downloaded before, if there is a newer version of the player's
-/// channel: Velopack waits for this process to exit, installs it and starts NosVibeBOT
-/// again, with the same arguments. Answers whether it does, and so whether this process is
-/// to exit at once.
+/// Written to the data folder (`update.json`) as NosVibeBOT hands over to Velopack to install
+/// an update, so that the next NosVibeBOT to start knows: one that starts meanwhile gives way,
+/// and one that is still the old version knows that the update failed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+struct Updating {
+    from: String,
+    to: String,
+    /// When, in Unix seconds.
+    at: u64,
+}
+
+/// How long Velopack is given to install an update and start NosVibeBOT again.
+const UPDATING_FOR: u64 = 120;
+
+const UPDATING_FILE: &str = "update.json";
+
+fn now() -> u64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |since| since.as_secs())
+}
+
+/// Notes that NosVibeBOT is being updated to `to`; Velopack is told to next.
+fn note_updating(to: &str) {
+    let Ok(data) = config::data_dir() else { return };
+    let updating = Updating { from: VERSION.to_owned(), to: to.to_owned(), at: now() };
+    if let Err(e) =
+        serde_json::to_vec(&updating).map_err(std::io::Error::other).and_then(|json| std::fs::write(data.join(UPDATING_FILE), json))
+    {
+        tracing::warn!("updates: cannot note the update: {e}");
+    }
+}
+
+/// What a NosVibeBOT that starts does about updates.
+#[derive(Debug, PartialEq, Eq)]
+enum OnStart {
+    /// Starts, and installs a downloaded update first if there is one.
+    Install,
+    /// Starts without installing: the last update failed, and is not tried again at once.
+    SkipInstall,
+    /// Starts as a second NosVibeBOT does (the first one shows its window).
+    Run,
+    /// Exits: the first NosVibeBOT is being replaced by an update, and Velopack starts the new
+    /// version by itself.
+    GiveWay,
+}
+
+fn on_start(first_instance: bool, updating: Option<&Updating>, now: u64) -> OnStart {
+    if !first_instance {
+        let replacing = updating.is_some_and(|updating| now.saturating_sub(updating.at) < UPDATING_FOR);
+        return if replacing { OnStart::GiveWay } else { OnStart::Run };
+    }
+    match updating {
+        // Still the version that was being updated: Velopack could not install the new one
+        // (a file of it in use, say) and started this one again.
+        Some(updating) if updating.from == VERSION && updating.to != VERSION => OnStart::SkipInstall,
+        _ => OnStart::Install,
+    }
+}
+
+/// What NosVibeBOT does about updates as it starts, once it runs as administrator: installs
+/// one downloaded before (Velopack waits for this process to exit, installs it and starts
+/// NosVibeBOT again, with the same arguments), or gives way to one being installed. Answers
+/// whether this process is to exit at once.
 ///
-/// Only for the first NosVibeBOT that runs: one started while another runs would replace
+/// Only the first NosVibeBOT that runs installs: one started while another runs would replace
 /// the files of the one that plays. An older version (after a change of channel) is not
 /// installed here; `Runtime::apply_update` does that.
-pub fn install_downloaded() -> bool {
+pub fn update_on_start(first_instance: bool) -> bool {
     if !installed() {
         return false;
     }
+    let file = config::data_dir().ok().map(|data| data.join(UPDATING_FILE));
+    let updating: Option<Updating> =
+        file.as_ref().and_then(|file| std::fs::read(file).ok()).and_then(|json| serde_json::from_slice(&json).ok());
+    let decided = on_start(first_instance, updating.as_ref(), now());
+    if first_instance && let Some(file) = &file {
+        // Read once: whatever it said is done with.
+        let _ = std::fs::remove_file(file);
+    }
+    match decided {
+        OnStart::GiveWay => {
+            tracing::info!("updates: another NosVibeBOT is being updated; it starts again by itself");
+            true
+        }
+        OnStart::Run => false,
+        OnStart::SkipInstall => {
+            let updating = updating.expect("only skipped after an update");
+            tracing::warn!("updates: {} could not be installed; not trying again until the next start", updating.to);
+            false
+        }
+        OnStart::Install => install_downloaded(),
+    }
+}
+
+fn install_downloaded() -> bool {
     let Some(channel) = config::data_dir().ok().and_then(|data| Settings::load(&data).update_channel) else { return false };
     forget_other_channels(channel);
     let Ok(manager) = UpdateManager::new(NoneSource {}, None, None) else { return false };
     let Some(downloaded) = manager.get_update_pending_restart() else { return false };
     tracing::info!("updates: installing {} downloaded before", downloaded.Version);
+    note_updating(&downloaded.Version);
     match manager.wait_exit_then_apply_updates(&downloaded, false, true, std::env::args().skip(1)) {
         Ok(()) => true,
         Err(e) => {
@@ -252,7 +344,14 @@ impl Runtime {
             }
             Ok(Err(e)) => {
                 tracing::warn!("updates: {e}");
-                UpdateState::Failed { reason: format!("cannot update from the {} releases: {e}", channel.name()) }
+                // An update downloaded before stays ready: the restart that installs it needs no
+                // connection.
+                match self.updates.known.lock().unwrap().ready.as_ref().filter(|(_, ready)| is_downloaded(ready)) {
+                    Some((_, ready)) => {
+                        UpdateState::Ready { version: ready.TargetFullRelease.Version.clone(), downgrade: ready.IsDowngrade }
+                    }
+                    None => UpdateState::Failed { reason: format!("cannot update from the {} releases: {e}", channel.name()) },
+                }
             }
             Err(e) => UpdateState::Failed { reason: format!("the update failed: {e}") },
         };
@@ -283,6 +382,7 @@ impl Runtime {
         }
         let manager = manager(channel).map_err(|e| format!("cannot install the update: {e}"))?;
         tracing::info!("updates: installing {} now", info.TargetFullRelease.Version);
+        note_updating(&info.TargetFullRelease.Version);
         manager
             .wait_exit_then_apply_updates(&info.TargetFullRelease, false, true, std::env::args().skip(1))
             .map_err(|e| format!("cannot install the update: {e}"))
@@ -374,6 +474,35 @@ mod tests {
         runtime.remember_version();
         assert_eq!(runtime.updates().updated_from, None);
         assert!(Settings::load(&folder.0).update_channel.is_none(), "the channel is the player's to choose");
+    }
+
+    fn updating(from: &str, to: &str, at: u64) -> super::Updating {
+        super::Updating { from: from.into(), to: to.into(), at }
+    }
+
+    #[test]
+    fn the_first_one_to_start_installs_an_update() {
+        use super::{OnStart, on_start};
+        assert_eq!(on_start(true, None, 1000), OnStart::Install);
+        // The update worked: this is the new version.
+        assert_eq!(on_start(true, Some(&updating("0.0.1", crate::VERSION, 990)), 1000), OnStart::Install);
+    }
+
+    /// Velopack starts the old version again when it could not install the new one: that
+    /// one opens, instead of handing over to Velopack again and again.
+    #[test]
+    fn a_failed_update_is_not_tried_again_at_once() {
+        use super::{OnStart, on_start};
+        assert_eq!(on_start(true, Some(&updating(crate::VERSION, "9.9.9", 990)), 1000), OnStart::SkipInstall);
+    }
+
+    /// One that starts while the first is being replaced does not run the old version.
+    #[test]
+    fn a_second_one_gives_way_to_an_update() {
+        use super::{OnStart, UPDATING_FOR, on_start};
+        assert_eq!(on_start(false, Some(&updating(crate::VERSION, "9.9.9", 990)), 1000), OnStart::GiveWay);
+        assert_eq!(on_start(false, Some(&updating(crate::VERSION, "9.9.9", 1000 - UPDATING_FOR)), 1000), OnStart::Run);
+        assert_eq!(on_start(false, None, 1000), OnStart::Run);
     }
 
     /// Settings of a version from before the channels are read by one that has them, and

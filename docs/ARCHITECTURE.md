@@ -133,7 +133,12 @@ and the `velopack` crate in the app finds, downloads and installs the next one
   administrator. An update downloaded before is installed by the first NosVibeBOT that
   runs, once it is elevated, and only when no other NosVibeBOT runs (a named mutex says):
   Velopack waits for it to exit, installs, and starts the new version; if that one is not
-  elevated, it asks to be, like any NosVibeBOT that starts.
+  elevated, it asks to be, like any NosVibeBOT that starts. Before it hands over, NosVibeBOT
+  writes `update.json` in the data folder: a NosVibeBOT started meanwhile exits instead of
+  running the old version, and one that starts as the old version again (Velopack could not
+  install the new one) opens without trying again until its next start.
+- **Privacy.** The update checks send nothing about the player. Velopack's random id of the
+  installation, which it would send along, is left out.
 - **Game clients.** An update replaces the app, not the DLL inside game clients injected
   before it. After an update the sidebar says so once: restart those game clients.
 
@@ -152,6 +157,7 @@ app opens it; `NOSVIBEBOT_DATA_DIR` names another):
 | `layouts/<game version>.json`    | What NosVibeBOT needs to know about a version of the game ([LAYOUTS.md](LAYOUTS.md)) |
 | `settings.json`                  | Where the game's data files are, which plugins are off, the window, the names chosen for characters, the update channel, and the version that last ran |
 | `official.json`                  | The SHA-1 of the official game client's files, from Gameforge's patchlist |
+| `update.json`                    | Only while an update is being installed: from which version to which (see Updates) |
 | `tools.json`                     | The tools the player allowed: each program, its permissions, a hash of its token |
 | `plugins/<id>/`                  | What a plugin keeps: its settings, a file per character, a `data` folder |
 | `nosvibebot.log`                   | What NosVibeBOT had to say                                    |

@@ -44,7 +44,7 @@ use tokio::{
 use plugins::Plugins;
 use subscriptions::Interests;
 pub use subscriptions::{Interest, Subscription, Wanted};
-pub use updates::install_downloaded;
+pub use updates::update_on_start;
 
 use crate::{
     config::Settings,

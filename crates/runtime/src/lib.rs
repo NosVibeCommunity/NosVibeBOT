@@ -36,7 +36,7 @@ use tokio::sync::mpsc;
 use nosvibebot_clients::layouts::Layouts;
 use nosvibebot_configs::library::Library;
 use nosvibebot_link::{Listener, SessionHub};
-pub use runtime::{Interest, Runtime, Subscription, Wanted, install_downloaded};
+pub use runtime::{Interest, Runtime, Subscription, Wanted, update_on_start};
 
 /// The version of NosVibeBOT, as the window and the tools are told.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

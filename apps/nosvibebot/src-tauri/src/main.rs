@@ -53,10 +53,10 @@ fn main() -> Result<()> {
     let log = nosvibebot_runtime::log::init();
     tracing::info!("NosVibeBOT v{}", nosvibebot_runtime::VERSION);
     // An update downloaded while NosVibeBOT ran before is installed as it starts again:
-    // Velopack does it once this process has exited, and starts the new version, which
-    // runs as administrator as this one does. Not while another NosVibeBOT runs: its
-    // files would be replaced under it.
-    if win32::first_instance() && nosvibebot_runtime::install_downloaded() {
+    // Velopack does it once this process has exited, and starts the new version. Not while
+    // another NosVibeBOT runs: its files would be replaced under it. One that starts while
+    // the first is being replaced exits, and the new version opens by itself.
+    if nosvibebot_runtime::update_on_start(win32::first_instance()) {
         return Ok(());
     }
     tracing::info!("embedded dll: {} bytes ({})", payload::size(), payload::ARCH);

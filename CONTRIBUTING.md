@@ -66,7 +66,7 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 cargo xtask plugin check                             # every plugin can be built into NosVibeBOT
-node --test scripts/                                 # the scripts of the repository
+node --test "scripts/*.test.mjs"                     # the scripts of the repository
 ```
 
 - The types the UI shares with the app are generated: after changing a Rust type that

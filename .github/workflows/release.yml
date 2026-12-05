@@ -166,7 +166,8 @@ jobs:
         run: |
           vpk pack --packId NosVibeBOT --packTitle NosVibeBOT --packAuthors "NosVibe Community" \
             --packVersion "$VERSION" --channel "$CHANNEL" \
-            --packDir target/pack --mainExe NosVibeBOT.exe \
+            --packDir target/pack --mainExe NosVibeBOT.exe --runtime win-x64 \
+            --framework webview2 \
             --icon apps/nosvibebot/src-tauri/icons/icon.ico \
             --releaseNotes target/release-notes/notes.md \
             --outputDir target/releases
@@ -180,6 +181,19 @@ jobs:
           CHANNEL: ${{ steps.version.outputs.channel }}
           PRE: ${{ steps.version.outputs.prerelease == 'true' && '--pre' || '' }}
         run: |
+          # A run that was stopped after its upload leaves a draft of this version: drafts have
+          # no tag, so a new run works out the same version, and its upload would be refused.
+          # A draft is only ever this workflow's, and nobody has it: it goes. A published
+          # release of this version is never replaced.
+          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
+            if [ "$draft" = true ]; then
+              echo "Deleting the draft of $TAG an earlier run left."
+              gh release delete "$TAG" --yes
+            else
+              echo "::error::$TAG is published already."
+              exit 1
+            fi
+          fi
           # A draft first, with the channel's feed: nobody sees it, and nothing updates to it.
           vpk upload github --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --token "$GH_TOKEN" \
             --channel "$CHANNEL" --outputDir target/releases $PRE \
