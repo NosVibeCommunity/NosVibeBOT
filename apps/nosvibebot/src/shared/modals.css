@@ -1,0 +1,1293 @@
+/* ---------- Game Icons ---------- */
+
+.gicon {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.gicon-letter {
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+  font: 700 14px var(--font-ui);
+}
+
+.skill-icon {
+  position: relative;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  overflow: hidden;
+}
+
+[data-cooling] > .skill-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(transparent calc((1 - var(--left)) * 360deg), rgba(8, 10, 22, 0.78) 0);
+}
+
+.skill-name {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.skill-name > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-name .muted {
+  font-size: 12px;
+}
+
+.skill-state {
+  flex: none;
+  color: var(--warn);
+  font: 600 12px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Minimap & Route Map ---------- */
+
+.minimap,
+.route-map {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.map-stage {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: var(--radius-lg);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.02), transparent 70%), var(--shell);
+  border: 1px solid var(--line-soft);
+}
+
+.minimap-view {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--ratio, 1));
+  border-radius: 10px;
+}
+
+.minimap-ground {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--elevated);
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.minimap .dot,
+.minimap-view .dot,
+.minimap-legend .dot,
+.route-view .dot,
+.keys .dot {
+  --dot: var(--muted);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 1.5px rgba(8, 10, 22, 0.85);
+  flex: none;
+}
+
+.dot[data-kind='player'] {
+  --dot: var(--mp);
+}
+
+.dot[data-kind='monster'] {
+  --dot: var(--hp);
+}
+
+.dot[data-kind='npc'] {
+  --dot: var(--go);
+}
+
+.dot[data-kind='item'] {
+  --dot: var(--warn);
+}
+
+.dot[data-kind='self'] {
+  --dot: var(--text);
+  z-index: 1;
+  box-shadow:
+    0 0 0 1.5px rgba(8, 10, 22, 0.85),
+    0 0 0 4px color-mix(in srgb, var(--text) 28%, transparent);
+}
+
+.minimap-view .dot {
+  position: absolute;
+  translate: -50% -50%;
+  transition:
+    left 0.2s linear,
+    top 0.2s linear;
+}
+
+.minimap-view .dot:hover {
+  scale: 1.65;
+  z-index: 2;
+}
+
+.minimap-tip {
+  position: absolute;
+  z-index: 3;
+  width: max-content;
+  max-width: 240px;
+  margin: 8px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: var(--card-hi);
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.minimap-tip[data-side~='up'] {
+  translate: 0 calc(-100% - 16px);
+}
+
+.minimap-tip[data-side~='left'] {
+  translate: calc(-100% - 16px) 0;
+}
+
+.minimap-tip[data-side='up left'] {
+  translate: calc(-100% - 16px) calc(-100% - 16px);
+}
+
+.minimap-tip b {
+  color: var(--text);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.minimap-tip .tag {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.minimap-note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.minimap-legend {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.minimap-legend .chip[aria-pressed='false'] .dot {
+  opacity: 0.35;
+}
+
+/* Route overlay */
+.route-view {
+  cursor: crosshair;
+  user-select: none;
+}
+
+.route-view[data-readonly] {
+  cursor: default;
+}
+
+.route-view .dot {
+  pointer-events: none;
+}
+
+.keys {
+  flex: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.keys li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.keys kbd {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font: 600 11px var(--font-ui);
+}
+
+.route-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.route-lines polyline {
+  fill: none;
+  stroke: var(--focus);
+  stroke-opacity: 0.75;
+  stroke-width: 1.5px;
+  stroke-dasharray: 4 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* A leg the map has no way along: the bot will not get there. */
+.route-lines polyline[data-stuck] {
+  stroke: var(--bad);
+  stroke-opacity: 1;
+}
+
+.route-point,
+.route-badge,
+.route-swatch,
+.kind {
+  --kind: var(--mp);
+}
+
+[data-kind='kill']:is(.route-point, .route-badge, .route-swatch, .kind) {
+  --kind: var(--hp);
+}
+
+[data-kind='portal']:is(.route-point, .route-badge, .route-swatch, .kind) {
+  --kind: var(--magician);
+}
+
+[data-kind='macro']:is(.route-point, .route-badge, .route-swatch, .kind) {
+  --kind: var(--warn);
+}
+
+.portal {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 0;
+  rotate: 45deg;
+  border-radius: 2px;
+  background: var(--magician);
+  box-shadow: 0 0 0 2px rgba(8, 10, 22, 0.85);
+  flex: none;
+}
+
+button.portal {
+  position: absolute;
+  translate: -50% -50%;
+  cursor: pointer;
+}
+
+button.portal:disabled {
+  cursor: default;
+}
+
+button.portal:hover:not(:disabled) {
+  box-shadow:
+    0 0 0 2px rgba(8, 10, 22, 0.85),
+    0 0 0 4px var(--text);
+  z-index: 2;
+}
+
+.keys .portal {
+  width: 8px;
+  height: 8px;
+  margin: 0 2px;
+  box-shadow: none;
+}
+
+.route-point,
+.route-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--kind);
+  color: #fff;
+  font: 700 11px/20px var(--font-mono);
+  text-align: center;
+}
+
+.route-point {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0;
+  border: 0;
+  box-shadow: 0 0 0 2px rgba(8, 10, 22, 0.85);
+  cursor: grab;
+  touch-action: none;
+  z-index: 1;
+}
+
+.route-point:active {
+  cursor: grabbing;
+}
+
+.route-point[data-pointed] {
+  box-shadow:
+    0 0 0 2px rgba(8, 10, 22, 0.85),
+    0 0 0 4px var(--text);
+  z-index: 2;
+}
+
+.route-badge {
+  flex: none;
+  font-style: normal;
+}
+
+.route-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kind);
+}
+
+.point-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.point-row b {
+  flex: 1;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.point-row[data-pointed] b {
+  color: var(--focus);
+}
+
+.kind {
+  height: 26px;
+  min-width: 52px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--kind) 18%, transparent);
+  color: color-mix(in srgb, var(--kind) 65%, var(--text));
+  font: 600 12px var(--font-ui);
+  cursor: pointer;
+}
+
+.kind:disabled {
+  cursor: default;
+}
+
+.kind:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--kind) 30%, transparent);
+}
+
+select.field.point-macro {
+  height: 26px;
+  max-width: 150px;
+  font-size: 12px;
+}
+
+select.field[data-missing] {
+  border-color: var(--warn);
+}
+
+/* ---------- Configs Bar, Picker & Configs Page ---------- */
+
+.cfgbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.cfgbar label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 4px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.cfgbar select.field {
+  width: 240px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.cfgbar .chip {
+  height: 32px;
+}
+
+.cfgbar .chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+.cfgbar .tag,
+.kindtag {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--kind-tint, var(--focus)) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--kind-tint, var(--focus)) 26%, transparent);
+  color: color-mix(in srgb, var(--kind-tint, var(--focus)) 76%, var(--text));
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cfgbar .error {
+  margin-left: auto;
+  font-size: 12.5px;
+}
+
+.cfgbar-about {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfg-none {
+  flex: 1;
+}
+
+.cfg-none .btn {
+  margin-top: 10px;
+}
+
+.configs {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.cfg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.cfg-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--specular);
+  transition:
+    background var(--t-fast),
+    border-color var(--t-fast),
+    transform var(--t-fast);
+}
+
+.cfg-row:hover {
+  background: var(--card-hi);
+  border-color: var(--line);
+}
+
+.cfg-row .nm {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.cfg-row .nm > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfg-row .nm span {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.cfg-row .aside {
+  flex: none;
+  color: var(--faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.kindtag {
+  min-width: 68px;
+  text-align: center;
+}
+
+.kindtag[data-kind='combat'],
+.cfg-badge[data-kind='combat'] {
+  --kind-tint: var(--hp);
+}
+
+.kindtag[data-kind='skills'],
+.cfg-badge[data-kind='skills'] {
+  --kind-tint: var(--magician);
+}
+
+.kindtag[data-kind='items'],
+.cfg-badge[data-kind='items'] {
+  --kind-tint: var(--go);
+}
+
+.kindtag[data-kind='route'],
+.cfg-badge[data-kind='route'] {
+  --kind-tint: var(--mp);
+}
+
+.kindtag[data-kind='drops'],
+.cfg-badge[data-kind='drops'] {
+  --kind-tint: var(--martial);
+}
+
+.kindtag[data-kind='packets'],
+.cfg-badge[data-kind='packets'] {
+  --kind-tint: var(--warn);
+}
+
+.kindtag[data-kind='macro'],
+.cfg-badge[data-kind='macro'] {
+  --kind-tint: var(--focus);
+}
+
+.cfg-badge {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--kind-tint, var(--focus)) 20%, var(--panel));
+  border: 1px solid color-mix(in srgb, var(--kind-tint, var(--focus)) 42%, transparent);
+  color: var(--text);
+  font: 700 12.5px var(--font-ui);
+  letter-spacing: 0.01em;
+}
+
+.cfg-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 42px;
+}
+
+.cfg-banner-actions .chip {
+  color: var(--text);
+}
+
+.cfg-about {
+  height: auto;
+  min-height: 180px;
+  padding: 12px 14px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.cfg-about-text {
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.set-routes {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.set-route {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+}
+
+.set-route[data-shown] {
+  border-color: var(--focus);
+}
+
+.set-route input {
+  margin: 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--focus);
+  cursor: pointer;
+}
+
+.set-route button {
+  height: 32px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 8px 0 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 500 13px var(--font-ui);
+  cursor: pointer;
+}
+
+.set-route button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.set-route small {
+  color: var(--faint);
+  font-size: 11.5px;
+}
+
+/* Config picker dropdown */
+.cfgpick {
+  position: relative;
+  min-width: 0;
+  margin-right: 4px;
+}
+
+.cfgpick button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.cfgpick-current {
+  min-width: 300px;
+  max-width: 540px;
+  min-height: 42px;
+  padding: 5px 10px 5px 13px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft) !important;
+  transition: border-color var(--t-fast);
+}
+
+.cfgpick-current:hover,
+.cfgpick-current[aria-expanded='true'] {
+  border-color: var(--line-hi) !important;
+}
+
+.cfgpick-current > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.cfgpick-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.cfgpick-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cfgpick-text b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.cfgpick-text > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cfgpick-text .tag {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--focus) 16%, transparent);
+  color: var(--focus);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.cfgpick-text .cfgpick-about {
+  color: var(--faint);
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.cfgpick-list {
+  position: fixed;
+  z-index: 80;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.cfgpick-list button {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: transparent;
+}
+
+.cfgpick-list button:hover {
+  background: var(--card-hi);
+}
+
+.cfgpick-list [aria-selected='true'] button {
+  background: color-mix(in srgb, var(--focus) 12%, transparent);
+}
+
+.cfgpick-list button > svg {
+  flex: none;
+  color: var(--focus);
+}
+
+.glimpse {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 240px;
+  overflow: hidden;
+}
+
+.glimpse-icon {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  overflow: hidden;
+}
+
+.glimpse-icon[data-off] {
+  opacity: 0.35;
+}
+
+.glimpse-icon .gicon {
+  width: 22px;
+  height: 22px;
+}
+
+.glimpse-icon .gicon-letter {
+  font-size: 11px;
+}
+
+.glimpse-more {
+  padding-left: 4px;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.glimpse-text {
+  gap: 4px;
+}
+
+.glimpse-text code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--panel);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.configs[data-dropping] > :not(.drop-hint) {
+  opacity: 0.3;
+}
+
+.drop-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--focus);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--focus) 6%, transparent);
+  color: var(--text);
+  font: 600 16px var(--font-ui);
+  pointer-events: none;
+}
+
+/* ---------- Entries, Sortable, Rules, Conditions, Bags, Catalog ---------- */
+
+.pane-foot.catalog {
+  position: relative;
+}
+
+.catalog-results {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  max-height: min(340px, 50vh);
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+.catalog-status {
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.catalog-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.catalog-row:hover:not(:disabled),
+.catalog-row[aria-selected='true'] {
+  background: var(--card-hi);
+}
+
+.catalog-row:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.catalog-row .skill-icon {
+  width: 34px;
+  height: 34px;
+}
+
+.entries,
+.sortable {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.entries > li,
+.sortable > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 7px 9px 7px 7px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+
+.entries .skill-icon,
+.sortable .skill-icon {
+  width: 38px;
+  height: 38px;
+}
+
+.entries > li[data-off] > .skill-icon,
+.entries > li[data-off] > .skill-name,
+.rule[data-off] > .skill-icon,
+.rule[data-off] > .skill-name,
+.rule[data-off] > .conditions {
+  opacity: 0.42;
+}
+
+.entries .icon-btn,
+.sortable .icon-btn {
+  width: 30px;
+  height: 30px;
+}
+
+.icon-btn.add:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--line-soft);
+  color: var(--text);
+}
+
+.icon-btn.add:not(:disabled):hover {
+  background: var(--card-hi);
+  border-color: var(--line);
+}
+
+.icon-btn.add:disabled {
+  color: var(--go);
+  opacity: 0.9;
+}
+
+.icon-btn.star[aria-pressed='true'] {
+  color: var(--warn);
+}
+
+.icon-btn.star[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.sortable > li[data-dragged] {
+  border-color: var(--focus);
+  background: var(--card-hi);
+}
+
+.grip {
+  flex: none;
+  align-self: stretch;
+  width: 16px;
+  min-height: 28px;
+  border-radius: 6px;
+  cursor: grab;
+  background: radial-gradient(circle, var(--faint) 1.2px, transparent 1.7px) center / 6px 6px;
+  background-clip: content-box;
+  padding: 8px 2px;
+  opacity: 0.7;
+}
+
+.grip:hover {
+  opacity: 1;
+}
+
+.grip:active {
+  cursor: grabbing;
+}
+
+.numbers {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.number {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.number > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.number .field {
+  flex: 1;
+  width: 0;
+  max-width: 120px;
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+.number .field:disabled {
+  opacity: 1;
+  color: var(--text);
+}
+
+.ticks {
+  gap: 14px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.ticks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.ticks label:has(:checked) {
+  color: var(--text);
+}
+
+.ticks input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--focus);
+  cursor: pointer;
+}
+
+.bag {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 46px);
+  gap: 5px;
+  justify-content: center;
+}
+
+.slot {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  transition:
+    background var(--t-fast),
+    border-color var(--t-fast);
+}
+
+button.slot:not(:disabled) {
+  cursor: pointer;
+}
+
+button.slot:not(:disabled):hover {
+  background: var(--card-hi);
+  border-color: var(--focus);
+}
+
+.slot[data-used] {
+  border-color: var(--go);
+  box-shadow: inset 0 0 0 1px var(--go);
+}
+
+.slot .qty {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font: 700 10.5px var(--font-mono);
+  text-shadow:
+    0 0 3px #000,
+    0 1px 2px #000;
+}
+
+.bag-detail {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 22px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.choice {
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+}
+
+.choice button {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font: 600 12px var(--font-ui);
+  cursor: pointer;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+
+.choice button:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.choice button[aria-pressed='true'] {
+  background: var(--card-hi);
+  color: var(--text);
+  box-shadow: var(--specular);
+}
+
+.rule {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.rule-order {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 0 0 7px 0;
+  background: rgba(5, 6, 10, 0.85);
+  color: var(--text);
+  font: 700 10px/16px var(--font-mono);
+  text-align: center;
+}
+
+.conditions {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+}
+
+.pane .conditions.muted {
+  font-size: 12.5px;
+}
+
+.condition {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 3px 2px 5px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+}
+
+.condition em,
+.condition .joiner {
+  padding-left: 4px;
+  font-style: normal;
+  color: var(--faint);
+}
+
+/* The word between two conditions switches between "and" and "or". */
+.condition .joiner {
+  padding: 0 0 0 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--muted);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.condition .joiner:hover {
+  color: var(--text);
+}
+
+.condition .field,
+.conditions .field.add {
+  height: 26px;
+  font-size: 12px;
+}
+
+.condition select.field {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  max-width: 190px;
+}
+
+.condition input.field {
+  width: 58px;
+  padding: 0 6px;
+  background: var(--panel);
+}
+
+.condition .icon-btn {
+  width: 22px;
+  height: 22px;
+}
+
+.condition .icon-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.conditions .field.add {
+  max-width: 120px;
+  padding: 0 7px;
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.conditions .field.add:hover {
+  color: var(--text);
+}

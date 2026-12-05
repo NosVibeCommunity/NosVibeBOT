@@ -1,0 +1,487 @@
+/* ---------- App frame ---------- */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: 'side stage';
+  height: 100vh;
+  height: 100dvh;
+  background: var(--shell);
+}
+
+.app.resizing,
+.app.resizing * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+/* ---------- Sidebar ---------- */
+
+.sidebar {
+  grid-area: side;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 12px 12px;
+  background: var(--shell);
+  border-right: 1px solid var(--line-soft);
+}
+
+.brand {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px 0 6px;
+  margin-bottom: 18px;
+  flex: none;
+}
+
+.brand-home {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The logo is a picture drawn at twice the size it is shown. */
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 9px;
+}
+
+/* The name: "NosVibe" in the yellow of the accent, "BOT" in white. */
+.brand-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--accent);
+  font: 700 24px/1 var(--font-display);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.brand-name b {
+  color: #fff;
+  font-weight: inherit;
+}
+
+.brand .icon-btn {
+  margin-left: auto;
+  color: var(--faint);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.nav-heading {
+  padding: 0 12px 6px;
+  font: 500 12.5px/1.2 var(--font-ui);
+  color: var(--faint);
+  user-select: none;
+}
+
+.nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 14.5px;
+  white-space: nowrap;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+
+.nav a svg {
+  width: 18px;
+  height: 18px;
+}
+
+.nav a:hover {
+  color: var(--text);
+  background: rgba(166, 178, 232, 0.06);
+}
+
+.nav a[aria-current='page'] {
+  color: var(--text);
+  background: var(--surface);
+  font-weight: 600;
+}
+
+/* The current page: a gold notch on the edge, like a selected slot. */
+.nav a[aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+
+.nav a[aria-current='page'] svg {
+  color: var(--accent);
+}
+
+.nav .label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nav-count {
+  margin-left: auto;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 10px;
+  font: 600 13px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in srgb, var(--go) 16%, transparent);
+  color: var(--go);
+}
+
+.nav-count[data-empty] {
+  background: var(--surface);
+  color: var(--faint);
+}
+
+/* A page with pages under it: a tree the player opens and closes with the chevron. */
+.nav-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.nav-item[data-tree] > a {
+  padding-right: 40px;
+}
+
+.nav-toggle {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--faint);
+  cursor: pointer;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+
+.nav-toggle:hover {
+  color: var(--text);
+  background: rgba(166, 178, 232, 0.08);
+}
+
+.nav-toggle svg {
+  width: 16px;
+  height: 16px;
+  transition: transform var(--t-fast);
+}
+
+.nav-item[data-closed] .nav-toggle svg {
+  transform: rotate(-90deg);
+}
+
+/* The pages under it, on a guide line from its icon. */
+.nav-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-left: 20px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line-soft);
+}
+
+.nav-tree a.nav-sub {
+  height: 34px;
+  padding: 0 10px;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.nav-tree a.nav-sub svg {
+  width: 16px;
+  height: 16px;
+}
+
+.nav-tree a.nav-sub[aria-current='page']::before {
+  left: -9px;
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  flex: none;
+}
+
+/* The way to the Discord server, in its own blurple, with how many are online. */
+.discord {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 6px 12px;
+  border: 1px solid color-mix(in srgb, #5865f2 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, #5865f2 14%, transparent);
+  color: var(--text);
+  font: 600 14px var(--font-ui);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+
+.discord:hover {
+  background: color-mix(in srgb, #5865f2 26%, transparent);
+}
+
+.discord svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: #8891f7;
+}
+
+.discord .label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.discord small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.online-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--go);
+}
+
+.app.collapsed .discord {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  margin: 0 auto;
+}
+
+.app.collapsed .discord .label {
+  display: none;
+}
+
+/* The foot of the sidebar: which NosVibeBOT this is. */
+.sidebar-version {
+  padding: 0 12px;
+  color: var(--faint);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* Resizer handle */
+.resizer {
+  position: absolute;
+  top: 0;
+  right: -5px;
+  bottom: 0;
+  width: 10px;
+  cursor: col-resize;
+  z-index: 5;
+}
+
+.resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  background: transparent;
+  transition: background var(--t-fast);
+}
+
+.resizer:hover::after,
+.app.resizing .resizer::after {
+  background: var(--accent);
+}
+
+/* Collapsed sidebar: icons only. */
+.app.collapsed .brand-name,
+.app.collapsed .nav-heading,
+.app.collapsed .nav .label,
+.app.collapsed .nav-count,
+.app.collapsed .sidebar-version {
+  display: none;
+}
+
+.app.collapsed .sidebar {
+  padding: 14px 10px 12px;
+}
+
+.app.collapsed .brand {
+  flex-direction: column;
+  height: auto;
+  padding: 0;
+  gap: 10px;
+}
+
+.app.collapsed .brand .icon-btn {
+  margin: 0;
+}
+
+.app.collapsed .nav-group + .nav-group {
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.app.collapsed .nav {
+  gap: 12px;
+}
+
+.app.collapsed .nav a {
+  justify-content: center;
+  padding: 0;
+  width: 44px;
+  height: 40px;
+  margin: 0 auto;
+}
+
+.app.collapsed .nav a[aria-current='page']::before {
+  left: -10px;
+}
+
+/* Icons only: the trees are not shown; each page lists what is under it. */
+.app.collapsed .nav-toggle,
+.app.collapsed .nav-tree {
+  display: none;
+}
+
+.app.collapsed .nav-item[data-tree] > a {
+  padding-right: 0;
+}
+
+/* ---------- Main stage ---------- */
+
+.stage {
+  grid-area: stage;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  /* Room for the scrollbar always: a page that grows past the window does not move sideways. */
+  scrollbar-gutter: stable;
+  background: var(--panel);
+}
+
+/* ---------- Page wrapper & headers ---------- */
+
+.page {
+  padding: 36px 40px 72px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* Page titles are set big and condensed, like a zone name shown on entering it. */
+.page-title,
+.hero h1 {
+  font: 700 40px/1 var(--font-display);
+  letter-spacing: 0.005em;
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.hero-sub {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+  max-width: 68ch;
+}
+
+.page-title {
+  margin-bottom: 22px;
+}
+
+.page-title:has(+ .hero-sub) {
+  margin-bottom: 8px;
+}
+
+.page-title + .hero-sub {
+  margin-bottom: 22px;
+}
+
+.hero-sub b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hero-sub b.bad {
+  color: var(--bad);
+}
+
+.hero-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

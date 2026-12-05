@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Damage meter</title>
+    <link rel="stylesheet" href="/style.css" />
+    <!-- The page imports @nosvibebot/embed by its name, as the TypeScript does; the program serves it here. -->
+    <script type="importmap">
+      { "imports": { "@nosvibebot/embed": "/embed.js" } }
+    </script>
+    <script type="module" src="/page.ts"></script>
+  </head>
+  <body>
+    <main id="meter">
+      <div class="toolbar">
+        <label class="client"
+          ><span>Seen by</span
+          ><select id="client" aria-label="The game client the meter counts through"></select
+        ></label>
+        <span class="state" id="state">Off</span>
+        <span class="end">
+          <button type="button" class="button" id="switch">Start</button>
+          <button type="button" class="button line" id="reset">Reset</button>
+        </span>
+      </div>
+      <dl class="summary">
+        <div>
+          <dt>Time</dt>
+          <dd id="time">0:00</dd>
+        </div>
+        <div>
+          <dt>Damage</dt>
+          <dd id="damage">0</dd>
+        </div>
+        <div>
+          <dt>DPS</dt>
+          <dd id="dps">0</dd>
+        </div>
+        <div>
+          <dt>Characters</dt>
+          <dd id="count">0</dd>
+        </div>
+      </dl>
+      <p class="error" id="error" hidden></p>
+      <div class="frame" id="frame" hidden>
+        <table>
+          <thead>
+            <tr id="headings"></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty">
+        <b></b>
+        <p></p>
+      </div>
+    </main>
+    <div class="empty" id="nobody" hidden>
+      <b>Nobody is in the game</b>
+      <p>Start a game client and log in: its meter is here then.</p>
+    </div>
+  </body>
+</html>

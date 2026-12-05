@@ -1,0 +1,376 @@
+/* The page in NosVibeBOT's look: the window's theme comes as --np-* variables
+   (@nosvibebot/embed); the values after them are its dark theme, for a browser. */
+:root {
+  --class-adventurer: var(--np-adventurer, #7c88a8);
+  --class-swordsman: var(--np-swordsman, #e8624f);
+  --class-archer: var(--np-archer, #4cbf7b);
+  --class-magician: var(--np-magician, #9479ff);
+  --class-martial: var(--np-martial, #f09a3e);
+  --text: var(--np-text, #efe8d8);
+  --muted: var(--np-muted, #9a9fba);
+  --faint: var(--np-faint, #646a88);
+  --line: var(--np-line, rgba(166, 178, 232, 0.14));
+  --line-soft: var(--np-line-soft, rgba(166, 178, 232, 0.08));
+  --accent: var(--np-accent, #f0b44c);
+  --radius-sm: var(--np-radius-sm, 6px);
+  --radius-lg: var(--np-radius-lg, 12px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: var(--np-panel, #0f1324);
+  color: var(--text);
+  font: 14px var(--np-font-ui, system-ui, sans-serif);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#meter {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar .end {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.client {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+select,
+.button {
+  font: inherit;
+  color: var(--text);
+  background: var(--np-card, #1a2038);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  height: 36px;
+}
+
+select {
+  min-width: 220px;
+  padding: 0 10px;
+}
+
+.button {
+  padding: 0 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.button.go {
+  background: var(--np-go, #4fd8a4);
+  color: var(--np-go-ink, #04261a);
+  border-color: transparent;
+}
+
+.button.stop {
+  background: transparent;
+  color: var(--np-bad, #ff6b6b);
+  border-color: color-mix(in srgb, var(--np-bad, #ff6b6b) 45%, transparent);
+}
+
+.button.line {
+  background: transparent;
+}
+
+select:focus-visible,
+.button:focus-visible,
+thead button:focus-visible {
+  outline: 2px solid var(--np-focus, var(--accent));
+  outline-offset: 1px;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.state::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.state[data-on] {
+  color: var(--np-go, #4fd8a4);
+}
+
+.state[data-on]::before {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state[data-on]::before {
+    animation: none;
+  }
+}
+
+.summary {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.summary div {
+  padding: 10px 14px;
+  background: var(--np-card, #1a2038);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+}
+
+.summary dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.summary dd {
+  margin: 2px 0 0;
+  font-family: var(--np-font-display, system-ui, sans-serif);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 14px;
+  color: var(--np-bad, #ff6b6b);
+  border: 1px solid color-mix(in srgb, var(--np-bad, #ff6b6b) 40%, transparent);
+  border-radius: var(--radius-lg);
+}
+
+.frame {
+  flex: 1;
+  min-height: 200px;
+  overflow: auto;
+  background: var(--np-shell, #0b0e1b);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  background: var(--np-panel, #0f1324);
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+thead button {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* A number's heading ends where its numbers end: its arrow stands before it. */
+thead th:not([data-text]) button {
+  flex-direction: row-reverse;
+}
+
+thead button:hover,
+thead th[aria-sort] button {
+  color: var(--text);
+}
+
+.arrow {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 5px solid currentColor;
+  opacity: 0;
+}
+
+.arrow[data-active] {
+  opacity: 1;
+}
+
+.arrow[data-down] {
+  transform: rotate(180deg);
+}
+
+td,
+tbody th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: right;
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background: var(--np-card, #1a2038);
+}
+
+tbody tr[data-self] {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+td[data-bad] {
+  color: var(--np-bad, #ff6b6b);
+}
+
+.rank {
+  width: 1%;
+  color: var(--faint);
+  text-align: center;
+}
+
+.name {
+  text-align: left;
+  font-weight: 500;
+}
+
+.name i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--tint);
+  vertical-align: 1px;
+}
+
+/* The portrait the game shows for the character, on a ring of its class colour. */
+.portrait {
+  width: 26px;
+  height: 26px;
+  margin: -4px 10px -4px 0;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  background: var(--np-card, #1a2038);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tint) 70%, transparent);
+}
+
+.name em {
+  margin-left: 8px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--np-accent-ink, #1d1404);
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+/* The damage, over a bar as long as its part of the most anyone dealt. */
+.damage {
+  position: relative;
+  min-width: 220px;
+}
+
+.fill {
+  position: absolute;
+  inset: 6px auto 6px 0;
+  width: calc(var(--fill) * 100%);
+  background: color-mix(in srgb, var(--tint) 22%, transparent);
+  border-right: 2px solid color-mix(in srgb, var(--tint) 70%, transparent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: width 0.25s ease;
+}
+
+.damage b,
+.damage small {
+  position: relative;
+}
+
+.damage b {
+  font-weight: 600;
+}
+
+.damage small {
+  margin-left: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.empty {
+  margin: auto;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.empty b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 16px;
+  color: var(--text);
+}
+
+.empty p {
+  margin: 0 auto;
+  max-width: 46ch;
+}

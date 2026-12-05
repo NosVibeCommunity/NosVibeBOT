@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    // The packages are read as they are written (vite.config.ts says the same to Vite), and
+    // what is outside this folder (the packages, the UIs of the plugins) imports the packages
+    // of this one: its React, and whatever else apps/nosvibebot/package.json has.
+    "paths": {
+      "@nosvibebot/plugin-sdk": ["../../packages/plugin-sdk/src/index.ts"],
+      "@nosvibebot/ui": ["../../packages/ui/src/index.ts"],
+      "*": ["./node_modules/@types/*", "./node_modules/*"]
+    }
+  },
+  "include": ["src", "../../packages/*/src", "../../plugins/*/ui"]
+}

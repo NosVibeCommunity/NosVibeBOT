@@ -1,0 +1,4 @@
+packages:
+  - apps/nosvibebot
+  - packages/*
+  - examples/tools/*

@@ -1,0 +1,15 @@
+[package]
+name = "nosvibebot-plugin-damage-meter"
+version.workspace = true
+edition = "2024"
+license.workspace = true
+
+[dependencies]
+base64 = "0.22"
+nosvibebot-plugin-api = { path = "../../crates/plugin-api" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+[dev-dependencies]
+nosvibebot-plugin-api = { path = "../../crates/plugin-api", features = ["testkit"] }
+tokio = { version = "1.54.1", features = ["rt", "macros", "time"] }

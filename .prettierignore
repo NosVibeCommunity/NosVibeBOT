@@ -1,0 +1,9 @@
+node_modules/
+dist/
+target/
+pnpm-lock.yaml
+apps/nosvibebot/src-tauri/
+apps/dll/
+crates/
+apps/nosvibebot/src/generated/
+*.md

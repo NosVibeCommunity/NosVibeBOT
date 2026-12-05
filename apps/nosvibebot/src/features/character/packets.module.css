@@ -1,0 +1,289 @@
+/*
+ * The packet logger fills the tab: the log takes whatever height is left, and no more.
+ * Its height starts from nothing (not from its content, which grows with every packet)
+ * and grows into the room there is; a short window scrolls the tab from 460px down.
+ */
+.logger {
+  flex: 1 1 0;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mark {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--go);
+}
+
+.columns {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 316px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.log,
+.send,
+.blocker {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+}
+
+.log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bar,
+.send,
+.blockForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bar {
+  flex: none;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  flex-wrap: wrap;
+}
+
+.count {
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.view,
+.detail p {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.view {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  overflow: auto;
+  background: var(--shell);
+}
+
+.view > div {
+  position: relative;
+}
+
+.nothing {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Height MUST match ROW_HEIGHT (24px) in PacketList.tsx */
+.row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24px;
+  padding: 0 12px;
+  display: grid;
+  grid-template-columns: auto 14px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.row:hover {
+  background: var(--card);
+}
+
+.row[aria-pressed='true'] {
+  background: var(--card-hi);
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
+}
+
+.row time {
+  color: var(--faint);
+}
+
+.row i,
+.rules span {
+  font-style: normal;
+  font-weight: 700;
+  text-align: center;
+}
+
+.row[data-direction='sent'] > i,
+.rules [data-direction='sent'] {
+  color: var(--warn);
+}
+
+.row[data-direction='received'] > i,
+.rules [data-direction='received'] {
+  color: var(--mp);
+}
+
+.row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row[data-blocked] span {
+  color: var(--faint);
+}
+
+.row em {
+  font: 600 10.5px var(--font-ui);
+  padding: 1px 6px;
+  margin-right: 8px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bad) 16%, transparent);
+  color: var(--bad);
+}
+
+.row em.own {
+  background: color-mix(in srgb, var(--focus) 16%, transparent);
+  color: var(--focus);
+}
+
+.detail {
+  flex: none;
+  padding: 12px 14px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--panel);
+}
+
+.detail p {
+  margin: 0 0 8px;
+  max-height: 120px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.send {
+  flex: none;
+  padding: 6px;
+}
+
+.blocker {
+  align-self: start;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.blocker h2 {
+  font: 700 15.5px var(--font-ui);
+  margin: 0 0 6px;
+}
+
+.blocker p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.blockForm {
+  margin-bottom: 12px;
+}
+
+/* One list of blocks, by whose they are: the config's, the session's. */
+.group + .group {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.group h3 {
+  font: 600 12.5px var(--font-ui);
+  margin: 0 0 6px;
+}
+
+.group p {
+  margin: 0;
+}
+
+.blockForm select {
+  max-width: 118px;
+}
+
+.rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.rules li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 3px 3px 3px 10px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+
+.rules code {
+  background: none;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1100px) {
+  /* The blocked packets stand under the log here, so the log keeps its own room above them. */
+  .logger {
+    min-height: 560px;
+  }
+
+  /* However many blocks there are, the log keeps 240px; the blocks scroll in their own card below. */
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(240px, 1fr) auto;
+  }
+
+  .blocker {
+    align-self: stretch;
+    max-height: 220px;
+  }
+}

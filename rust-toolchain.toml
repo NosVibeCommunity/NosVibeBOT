@@ -1,0 +1,5 @@
+# What NosVibeBOT is built with. The DLL is 32-bit, but it is C++ (CMake builds it): Rust
+# only builds the app.
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]

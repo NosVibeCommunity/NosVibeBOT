@@ -1,0 +1,19 @@
+{
+  "name": "@nosvibebot/embed",
+  "version": "0.2.0",
+  "private": true,
+  "description": "For the page of a tool shown inside NosVibeBOT's window: the theme, a title, a badge, toasts. One file, no dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/embed.d.ts",
+      "default": "./src/embed.js"
+    }
+  },
+  "files": [
+    "src/embed.js",
+    "src/embed.d.ts",
+    "README.md"
+  ]
+}

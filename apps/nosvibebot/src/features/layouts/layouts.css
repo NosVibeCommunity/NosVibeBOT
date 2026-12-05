@@ -1,0 +1,207 @@
+/* ---------- Links that are buttons ---------- */
+
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--focus);
+  font: inherit;
+  cursor: pointer;
+}
+
+.link-btn:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.link-btn:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+/* ---------- Section heads ---------- */
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 28px 0 12px;
+}
+
+.section-head h2 {
+  font: 700 19px var(--font-display);
+  letter-spacing: 0.005em;
+  margin: 0;
+}
+
+.section-head .chips {
+  margin-left: auto;
+}
+
+/* ---------- Layouts ---------- */
+
+.layouts .hero-sub {
+  max-width: 78ch;
+  margin-bottom: 18px;
+}
+
+/* ---------- Tables ---------- */
+
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  background: var(--surface);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table .num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.table tbody tr[tabindex] {
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+
+.table tbody tr[tabindex]:hover,
+.table tbody tr[tabindex]:focus-visible {
+  background: var(--card-hi);
+  outline: 0;
+}
+
+.table td.clip {
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+/* ---------- Layouts Editor ---------- */
+
+.layout-version {
+  font-size: 15px;
+  padding: 0 6px;
+}
+
+.layout-editor textarea.field {
+  height: auto;
+  width: 100%;
+  max-width: none;
+  padding: 10px 12px;
+  resize: vertical;
+  font: inherit;
+}
+
+.layout-editor .check-bar select.field {
+  max-width: 420px;
+}
+
+.layout-editor .tabs {
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line-soft);
+}
+
+.layout-table .table td {
+  padding: 5px 8px;
+  vertical-align: middle;
+}
+
+.layout-table .field {
+  height: 30px;
+  width: 100%;
+  max-width: none;
+  background: var(--panel);
+}
+
+.layout-table td.wide {
+  min-width: 260px;
+  width: 40%;
+}
+
+.layout-table .field.pattern {
+  min-width: 360px;
+}
+
+.layout-table .num-input,
+.layout-editor .num-input {
+  width: 96px;
+  min-width: 96px;
+}
+
+.layout-table .note-input {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.layout-table td.key {
+  color: var(--text);
+}
+
+.layout-table tr[data-state='bad'] td.key {
+  color: var(--bad);
+}
+
+.layout-table tr[data-state='bad'] {
+  background: color-mix(in srgb, var(--bad) 6%, transparent);
+}
+
+.layout-table td.check-cell {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.layout-table td.check-cell small {
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+
+.json-text {
+  min-height: 480px;
+  margin-bottom: 12px;
+  white-space: pre;
+}
+
+.probe {
+  margin-top: 8px;
+}
+
+.probe-result {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+}

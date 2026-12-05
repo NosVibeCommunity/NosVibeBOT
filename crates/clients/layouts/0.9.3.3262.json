@@ -1,0 +1,943 @@
+{
+  "classes": {
+    "kBossGauge": {
+      "name": "TNTBossGauge",
+      "size": "0xbc"
+    },
+    "kCharacterSelect": {
+      "name": "TCharacterSelectWidget",
+      "size": "0x3c8"
+    },
+    "kCompanion": {
+      "name": "TSvrCtlObjManager",
+      "size": "0x9c"
+    },
+    "kCompanionList": {
+      "name": "TCtrlObjManagerList",
+      "size": "0x38"
+    },
+    "kCostumeBag": {
+      "name": "TNTCostumeInventoryInfoWidget",
+      "size": "0x13c"
+    },
+    "kFriendList": {
+      "name": "TBuddyWidget",
+      "size": "0x1220"
+    },
+    "kInventory": {
+      "name": "TNTCharacterInventoryInfoWidget",
+      "size": "0x274"
+    },
+    "kItem": {
+      "name": "TMapItemObj",
+      "size": "0xe0"
+    },
+    "kLoginScreen": {
+      "name": "TNTLoginWidget",
+      "size": "0x3c"
+    },
+    "kMapObject": {
+      "name": "TMapObjBase",
+      "size": "0xa8"
+    },
+    "kMinimap": {
+      "name": "TNTMiniMapWidget",
+      "size": "0x164"
+    },
+    "kMonster": {
+      "name": "TMapMonsterObj",
+      "size": "0x1dc"
+    },
+    "kMovingObject": {
+      "name": "TMapMoveObjBase",
+      "size": "0x1b8"
+    },
+    "kNetworkClient": {
+      "name": "TNTClient",
+      "note": "what Global::kNetwork holds",
+      "size": "0x264"
+    },
+    "kNpc": {
+      "name": "TMapNpcObj",
+      "note": "extends TMapMonsterObj",
+      "size": "0x1e0"
+    },
+    "kObjectList": {
+      "name": "TMapObjBaseList",
+      "size": "0x1c"
+    },
+    "kPartnerSkillBar": {
+      "name": "TNTPartnerSlotWidget",
+      "size": "0x120"
+    },
+    "kPetSkillBar": {
+      "name": "TNTPetSKillSlotWidget",
+      "note": "sic",
+      "size": "0xf4"
+    },
+    "kPlayer": {
+      "name": "TMapPlayerObj",
+      "size": "0x228"
+    },
+    "kPlayerManager": {
+      "name": "TPlayerObjManager",
+      "size": "0xb8"
+    },
+    "kScene": {
+      "name": "TSceneManager",
+      "size": "0xa0"
+    },
+    "kServerList": {
+      "name": "TGServerList",
+      "size": "0x1c"
+    },
+    "kServerSelect": {
+      "name": "TNTNewServerSelectWidget2",
+      "size": "0x26c"
+    },
+    "kSkillBar": {
+      "name": "TNTNewCharacterSkillInfoWidget",
+      "size": "0x1f0"
+    },
+    "kSlotList": {
+      "name": "TNTItemList",
+      "size": "0x18"
+    },
+    "kSpecialistBag": {
+      "name": "TNTCardInventoryInfoWidget",
+      "size": "0x13c"
+    },
+    "kStatusBars": {
+      "name": "TNTCharacterSummaryInfoWidget",
+      "size": "0x194"
+    },
+    "kWorldScreen": {
+      "name": "TNaviWidget",
+      "size": "0x838"
+    }
+  },
+  "constants": {
+    "button.kSize": {
+      "note": "The part of a button the click handlers of the server selection read: the position (offsets 0x10..0x17) and kTag.",
+      "value": "0x64"
+    },
+    "character_select.kNoSlot": {
+      "value": "0xff"
+    },
+    "character_select.kSlotSize": {
+      "note": "the handlers index the records in steps of it",
+      "value": "0xac"
+    },
+    "game_action.kRest": {
+      "note": "What Function::kGameAction takes to send `rest` for the character and its companions.",
+      "value": "1"
+    },
+    "item.kQuestItemBit": {
+      "value": "0x01"
+    },
+    "monster.kFaceIconBase": {
+      "note": "Function::kSelectTarget gives the target frame's portrait the icon kFaceIconBase + kLook (through a routine that only adds the base), for monsters and NPCs alike.",
+      "value": "8000"
+    },
+    "monster_data.kBossBit": {
+      "value": "0x40000000"
+    },
+    "moving_object.kDeadState": {
+      "value": "4"
+    },
+    "moving_object.kRestingState": {
+      "value": "1"
+    },
+    "player.kClassMask": {
+      "note": "kClass holds the class in its low bits and the gender in the top bit.",
+      "value": "0x7f"
+    },
+    "player.kPortraitBase": {
+      "value": "32000",
+      "note": "A character as itself: kPortraitBase + 20 for a male one (kClass top bit clear) + 40 * its class (0x742748 in 3263)."
+    },
+    "player.kSpecialistPortraitBase": {
+      "value": "32500",
+      "note": "A character in its specialist: kSpecialistPortraitBase + 1 for a male one + 2 * (high byte of kMorph - 1)."
+    },
+    "player.kGameMasterBit": {
+      "note": "Bit of kAuthority the name-plate renderer tests before drawing the GM tag.",
+      "value": "0x02"
+    },
+    "portal.kSize": {
+      "note": "the handler indexes the array in steps of it",
+      "value": "0x1c"
+    },
+    "skill_data.kCastCategory": {
+      "value": "1"
+    },
+    "skill_data.kCompanionCastCategory": {
+      "note": "Function::kPetSkill and kPartnerSkill only cast skills of this category.",
+      "value": "5"
+    },
+    "slot_content.kCooldownUnitMs": {
+      "value": "100"
+    }
+  },
+  "fields": {
+    "boss_gauge.kMonsterId": {
+      "note": "id of the monster on the map",
+      "offset": "0x28"
+    },
+    "boss_gauge.kVisible": {
+      "note": "bool; the widget's own flag",
+      "offset": "0x18"
+    },
+    "button.kTag": {
+      "offset": "0x60"
+    },
+    "character_select.kSelectedSlot": {
+      "note": "kNoSlot if none",
+      "offset": "0x70"
+    },
+    "character_select.kSlotButtons": {
+      "note": "The slot buttons, tagged with their slot.",
+      "offset": "0x390"
+    },
+    "character_select.kSlots": {
+      "offset": "0x84"
+    },
+    "character_slot.kClass": {
+      "note": "class and gender, as player::kClass",
+      "offset": "0x36"
+    },
+    "character_slot.kExists": {
+      "note": "bool",
+      "offset": "0x00"
+    },
+    "character_slot.kHeroLevel": {
+      "offset": "0x09"
+    },
+    "character_slot.kLevel": {
+      "offset": "0x08"
+    },
+    "character_slot.kMustRename": {
+      "note": "The last number of `clist`: Function::kStartCharacter asks for a new name instead of starting a character that has it. bool",
+      "offset": "0xa8"
+    },
+    "character_slot.kName": {
+      "note": "AnsiString",
+      "offset": "0x04"
+    },
+    "companion.kObject": {
+      "note": "TMapNpcObj",
+      "offset": "0x7c"
+    },
+    "companion_list.kCount": {
+      "offset": "0x08"
+    },
+    "companion_list.kItems": {
+      "note": "array of 32-bit pointers",
+      "offset": "0x04"
+    },
+    "costume_bag.kSlots": {
+      "note": "TNTItemList",
+      "offset": "0x120"
+    },
+    "friend_entry.kId": {
+      "offset": "0x10"
+    },
+    "friend_entry.kName": {
+      "note": "null-terminated",
+      "offset": "0x08"
+    },
+    "friend_entry.kOnline": {
+      "note": "bool",
+      "offset": "0x0c"
+    },
+    "friend_entry.kRelation": {
+      "offset": "0x14"
+    },
+    "friend_list.kCount": {
+      "offset": "0x08"
+    },
+    "friend_list.kFriends": {
+      "note": "a Delphi TList of entries",
+      "offset": "0xd0"
+    },
+    "friend_list.kItems": {
+      "note": "of that TList: array of 32-bit pointers",
+      "offset": "0x04"
+    },
+    "gauge.kCurrent": {
+      "offset": "0x4c"
+    },
+    "gauge.kMax": {
+      "offset": "0x48"
+    },
+    "grid.kHeight": {
+      "offset": "0x02"
+    },
+    "grid.kWidth": {
+      "offset": "0x00"
+    },
+    "image.kIconId": {
+      "note": "id in the game's icon archive",
+      "offset": "0x0c"
+    },
+    "inventory.kCostumes": {
+      "note": "TNTCostumeInventoryInfoWidget; bag 7",
+      "offset": "0x264"
+    },
+    "inventory.kEquipment": {
+      "note": "TNTItemList; bag 0",
+      "offset": "0x228"
+    },
+    "inventory.kEquipmentSlots": {
+      "note": "slots the character may use",
+      "offset": "0x208"
+    },
+    "inventory.kEtc": {
+      "note": "TNTItemList; bag 2",
+      "offset": "0x230"
+    },
+    "inventory.kEtcSlots": {
+      "offset": "0x20a"
+    },
+    "inventory.kGold": {
+      "note": "`gold` handler (`gold <gold> <gold in the bank>`): the first number, through a setter that also writes it into the window's gold label. The bank's is the next field.",
+      "offset": "0x244"
+    },
+    "inventory.kMain": {
+      "note": "TNTItemList; bag 1",
+      "offset": "0x22c"
+    },
+    "inventory.kMainSlots": {
+      "offset": "0x209"
+    },
+    "inventory.kSpecialists": {
+      "note": "TNTCardInventoryInfoWidget; bag 6",
+      "offset": "0x260"
+    },
+    "item.kData": {
+      "note": "record of the item data, below",
+      "offset": "0xcc"
+    },
+    "item.kFlags": {
+      "note": "see kQuestItemBit",
+      "offset": "0xdc"
+    },
+    "item.kOwnerId": {
+      "note": "character id; not positive if none",
+      "offset": "0xd8"
+    },
+    "item.kQuantity": {
+      "offset": "0xd0"
+    },
+    "item.kVnum": {
+      "offset": "0xca"
+    },
+    "item_data.kBag": {
+      "note": "Function::kUseItem tests both. Together they tell what kind of item it is: see ItemKind. the bag it is kept in: 1 main, 2 etc",
+      "offset": "0x5c"
+    },
+    "item_data.kIcon": {
+      "note": "The `inv` handler gives each slot this icon (slot_content::kIcon). id in the game's icon archive",
+      "offset": "0x4a"
+    },
+    "item_data.kName": {
+      "note": "null-terminated, in the game's language",
+      "offset": "0x38"
+    },
+    "item_data.kType": {
+      "note": "its type among the items of that bag",
+      "offset": "0x5e"
+    },
+    "item_data.kVnum": {
+      "offset": "0x30"
+    },
+    "label.kText": {
+      "note": "WideString",
+      "offset": "0x88"
+    },
+    "login_screen.kServerSelect": {
+      "note": "TNTNewServerSelectWidget2",
+      "offset": "0x28"
+    },
+    "map_object.kId": {
+      "note": "the lists are sorted by it",
+      "offset": "0x08"
+    },
+    "map_object.kX": {
+      "offset": "0x0c"
+    },
+    "map_object.kY": {
+      "offset": "0x0e"
+    },
+    "minimap.kNameLabel": {
+      "note": "label widget",
+      "offset": "0xcc"
+    },
+    "monster.kCustomName": {
+      "note": "AnsiString; usually null",
+      "offset": "0x1d8"
+    },
+    "monster.kData": {
+      "note": "record of the monster data, below",
+      "offset": "0x1c4"
+    },
+    "monster.kLook": {
+      "note": "The look it is drawn with: the `in` handler takes it from the packet, or from monster_data::kLook when the packet gives none; the handler that changes an entity's look does the same.",
+      "offset": "0x1c0"
+    },
+    "monster.kVnum": {
+      "offset": "0x1c2"
+    },
+    "monster_data.kFlags": {
+      "note": "First number of the ETC line, a bit mask. The `die` handler leaves a dead monster with kBossBit on the map instead of removing it, and the `su` handler treats such a target apart.",
+      "offset": "0x2c"
+    },
+    "monster_data.kLevel": {
+      "offset": "0x08"
+    },
+    "monster_data.kLook": {
+      "note": "first number of the SETTING line",
+      "offset": "0x30"
+    },
+    "monster_data.kName": {
+      "note": "null-terminated, in the game's language",
+      "offset": "0x04"
+    },
+    "monster_data.kRace": {
+      "offset": "0x0c"
+    },
+    "moving_object.kActionState": {
+      "note": "What it is doing, set through one setter (a virtual method) that refuses to change it once it is kDeadState. The `rest` handler sets kRestingState and back to 0; Function::kWalk refuses to walk a character in either state.",
+      "offset": "0xa9"
+    },
+    "moving_object.kDirection": {
+      "note": "0..7; `dir` handler",
+      "offset": "0xa8"
+    },
+    "moving_object.kHasOwner": {
+      "note": "`in` handler: set for pets and partners. bool",
+      "offset": "0x15b"
+    },
+    "moving_object.kHeroLevel": {
+      "offset": "0x151"
+    },
+    "moving_object.kHpPercent": {
+      "note": "`stat` and `st` handlers",
+      "offset": "0xc8"
+    },
+    "moving_object.kLevel": {
+      "note": "`lev` and `in` handlers for players; for monsters and NPCs only `st` sets them (0 until then).",
+      "offset": "0x150"
+    },
+    "moving_object.kMpPercent": {
+      "note": "`stat` and `st` handlers",
+      "offset": "0xc9"
+    },
+    "moving_object.kOwnerId": {
+      "note": "character id, -1 if none",
+      "offset": "0x164"
+    },
+    "moving_object.kPath": {
+      "note": "The steps it still has to walk, one direction per cell: a list whose count is path::kCount. Function::kWalk fills it, kStopWalking cuts it to the step under way.",
+      "offset": "0xbc"
+    },
+    "moving_object.kSpeed": {
+      "note": "`mv` and `cond` handlers",
+      "offset": "0xaa"
+    },
+    "network.kPacketHandlers": {
+      "note": "what kReceivePacket works on",
+      "offset": "0x34"
+    },
+    "network_client.kServers": {
+      "note": "TGServerList",
+      "offset": "0x40"
+    },
+    "npc.kIsPartner": {
+      "note": "bool",
+      "offset": "0x91"
+    },
+    "npc.kIsPet": {
+      "note": "bool",
+      "offset": "0x92"
+    },
+    "npc.kName": {
+      "note": "AnsiString",
+      "offset": "0x1dc"
+    },
+    "object_list.kCount": {
+      "offset": "0x08"
+    },
+    "object_list.kItems": {
+      "note": "array of 32-bit pointers",
+      "offset": "0x04"
+    },
+    "partner_skill_bar.kSkills": {
+      "note": "TNTItemList",
+      "offset": "0xdc"
+    },
+    "path.kCount": {
+      "offset": "0x04"
+    },
+    "pet_skill_bar.kSkills": {
+      "note": "TNTItemList",
+      "offset": "0xdc"
+    },
+    "player.kAuthority": {
+      "note": "see kGameMasterBit",
+      "offset": "0x20c"
+    },
+    "player.kMorph": {
+      "offset": "0x1b8",
+      "note": "kSelectTarget hands it to the routine that picks a player's portrait (0x742748 in 3263): 0xffff for none; else, with kMorphIsMonster, the look of the monster the character is, or its high byte is the specialist it wears."
+    },
+    "player.kMorphIsMonster": {
+      "offset": "0x1be",
+      "note": "bool; see kMorph"
+    },
+    "player.kClass": {
+      "note": "see kClassMask",
+      "offset": "0x1f0"
+    },
+    "player.kFamilyId": {
+      "note": "negative if none",
+      "offset": "0x178"
+    },
+    "player.kFamilyName": {
+      "note": "AnsiString, rank appended",
+      "offset": "0x200"
+    },
+    "player.kName": {
+      "note": "AnsiString",
+      "offset": "0x1f8"
+    },
+    "player.kTitleName": {
+      "note": "AnsiString; `titinfo` handler",
+      "offset": "0x1fc"
+    },
+    "player.kTitleVnum": {
+      "note": "`titinfo` handler; 0 if none",
+      "offset": "0x17c"
+    },
+    "player_manager.kDestination": {
+      "offset": "0x08"
+    },
+    "player_manager.kInGame": {
+      "note": "bool: a character entered the game",
+      "offset": "0x28"
+    },
+    "player_manager.kLegEnd": {
+      "note": "Function::kWalk: a walk goes in legs. kDestination is the cell the walk ends on, kLegEnd where the leg the game sent a `walk` packet for ends; the routine that runs when a leg is done starts the next one while they differ. kStopWalking sets both to the cell it stops on. Cells as y << 16 | x.",
+      "offset": "0x04"
+    },
+    "player_manager.kPlayer": {
+      "note": "TMapPlayerObj",
+      "offset": "0x20"
+    },
+    "portal.kBottom": {
+      "offset": "0x0a"
+    },
+    "portal.kId": {
+      "offset": "0x18"
+    },
+    "portal.kLeft": {
+      "note": "The cells that lead through it: x - 1 .. x + 1 by y - 1 .. y + 1, or for type 21 a band that runs the whole width or height of the map. The routine that sends `preq` tests the character's cell against these four, inclusive.",
+      "offset": "0x04"
+    },
+    "portal.kRight": {
+      "offset": "0x08"
+    },
+    "portal.kTargetMap": {
+      "note": "as the server sent it",
+      "offset": "0x10"
+    },
+    "portal.kTop": {
+      "offset": "0x06"
+    },
+    "portal.kType": {
+      "note": "picks the effect drawn; -1 and up",
+      "offset": "0x14"
+    },
+    "portal.kX": {
+      "offset": "0x00"
+    },
+    "portal.kY": {
+      "offset": "0x02"
+    },
+    "portrait.kImage": {
+      "offset": "0xb0"
+    },
+    "scene.kGrid": {
+      "note": "walkability grid",
+      "offset": "0x20"
+    },
+    "scene.kItems": {
+      "note": "TMapObjBaseList",
+      "offset": "0x18"
+    },
+    "scene.kMonsters": {
+      "note": "TMapObjBaseList",
+      "offset": "0x10"
+    },
+    "scene.kNpcs": {
+      "note": "TMapObjBaseList",
+      "offset": "0x14"
+    },
+    "scene.kPlayers": {
+      "note": "TMapObjBaseList; includes the own character",
+      "offset": "0x0c"
+    },
+    "server_entry.kChannel": {
+      "offset": "0x0a"
+    },
+    "server_entry.kLoad": {
+      "offset": "0x06"
+    },
+    "server_entry.kName": {
+      "note": "null-terminated, the server's name",
+      "offset": "0x0c"
+    },
+    "server_entry.kServer": {
+      "offset": "0x08"
+    },
+    "server_list.kCount": {
+      "offset": "0x08"
+    },
+    "server_list.kItems": {
+      "note": "array of 32-bit pointers",
+      "offset": "0x04"
+    },
+    "server_select.kChannelHighlight": {
+      "note": "button",
+      "offset": "0x110"
+    },
+    "server_select.kChannelRows": {
+      "note": "Row of the channel list -> index into the server list; filled for the server last clicked.",
+      "offset": "0x230"
+    },
+    "server_select.kConnectCountdown": {
+      "note": "Set to 2 by a click on a channel; the painter counts it down and connects at 1.",
+      "offset": "0x1c8"
+    },
+    "server_select.kConnecting": {
+      "note": "bool",
+      "offset": "0x12c"
+    },
+    "server_select.kListed": {
+      "note": "bool: the lists are built",
+      "offset": "0x258"
+    },
+    "server_select.kServerHighlight": {
+      "note": "button",
+      "offset": "0x10c"
+    },
+    "server_select.kServerIds": {
+      "note": "each server once",
+      "offset": "0x1cc"
+    },
+    "server_select.kServerRows": {
+      "note": "Row of the server list -> index into kServerIds; -1 past the last row.",
+      "offset": "0x8c"
+    },
+    "skill_bar.kSkills": {
+      "note": "TNTItemList; the skills the character has now",
+      "offset": "0x160"
+    },
+    "skill_data.kCastId": {
+      "note": "what `u_s` and `sr` packets call the skill",
+      "offset": "0x18"
+    },
+    "skill_data.kCategory": {
+      "note": "Function::kUseSkill reads the rest. 1 for a skill the character casts",
+      "offset": "0x1a"
+    },
+    "skill_data.kName": {
+      "note": "null-terminated, in the game's language",
+      "offset": "0x14"
+    },
+    "skill_data.kRange": {
+      "note": "in cells",
+      "offset": "0x30"
+    },
+    "skill_data.kTarget": {
+      "note": "0 an entity, 1 the caster, 2 either, 3 a cell",
+      "offset": "0x38"
+    },
+    "skill_data.kVnum": {
+      "offset": "0x00"
+    },
+    "slot.kContent": {
+      "note": "what is in the slot, below; null if empty",
+      "offset": "0x00"
+    },
+    "slot.kIndex": {
+      "note": "position in the bag; for skills, the cast id",
+      "offset": "0x08"
+    },
+    "slot.kLocked": {
+      "note": "bool: beyond the slots the character may use",
+      "offset": "0x1c"
+    },
+    "slot_content.kCooldown": {
+      "note": "Skills only: both are zero while the skill is ready. in tenths of a second",
+      "offset": "0x20"
+    },
+    "slot_content.kData": {
+      "note": "record of the item or skill data",
+      "offset": "0x08"
+    },
+    "slot_content.kIcon": {
+      "note": "id in the game's icon archive",
+      "offset": "0x0c"
+    },
+    "slot_content.kQuantity": {
+      "note": "Items only.",
+      "offset": "0x20"
+    },
+    "slot_content.kUsedAt": {
+      "note": "Global::kClock when the cooldown began",
+      "offset": "0x24"
+    },
+    "slot_list.kCount": {
+      "offset": "0x08"
+    },
+    "slot_list.kItems": {
+      "note": "array of 32-bit pointers to slots",
+      "offset": "0x04"
+    },
+    "specialist_bag.kSlots": {
+      "note": "TNTItemList",
+      "offset": "0x124"
+    },
+    "status_bars.kHpGauge": {
+      "note": "gauge widget",
+      "offset": "0xcc"
+    },
+    "status_bars.kMpGauge": {
+      "note": "gauge widget",
+      "offset": "0xd0"
+    },
+    "status_bars.kPortrait": {
+      "note": "`c_info` handler: the setters for class, gender and morph all recompute the portrait. portrait widget",
+      "offset": "0xfc"
+    },
+    "widget.kEnabled": {
+      "note": "bool: takes clicks",
+      "offset": "0x19"
+    },
+    "widget.kVisible": {
+      "note": "bool",
+      "offset": "0x18"
+    }
+  },
+  "functions": {
+    "kAttack": {
+      "note": "attack: Called by kUseSkill and kSelectTarget once both a skill and a target are known.",
+      "pattern": "66 83 B8 80 00 00 00 00 7D 0A 6A 00 33 C9 E8 ?? ?? ?? ?? C3 6A 00 33 C9 E8"
+    },
+    "kCancelAction": {
+      "note": "cancel action",
+      "pattern": "80 78 14 00 74 1A 8B 15 ?? ?? ?? ?? 8B 12 33 C9 89 4A 48 33 D2 89 50 2C"
+    },
+    "kClickChannel": {
+      "note": "click channel: The same for a channel: locks the screen and starts the countdown after which the widget's painter connects to the channel and logs in.",
+      "pattern": "53 56 57 83 C4 E0 8B F2 8B D8 8B 46 60 0F BF 84 43 30 02 00 00"
+    },
+    "kClickCharacter": {
+      "note": "click character: The click handler of the four slot buttons of the character selection: selects the slot's character (its tag is the slot), or opens the creation of one on an empty slot.",
+      "pattern": "53 56 57 8B F2 8B D8 E8 ?? ?? ?? ?? 8B 83 6C 03 00 00 C6 80 6C 01 00 00 00"
+    },
+    "kClickServer": {
+      "note": "click server: The click handler of the highlight the server selection moves over the server under the mouse; reads the row from the highlight's tag and lists the server's channels.",
+      "pattern": "53 56 57 55 83 C4 E0 8B F2 8B D8 80 BB 58 02 00 00 00 0F 84"
+    },
+    "kCompanionAttack": {
+      "note": "companion attack: Called by the handlers of the pet's and the partner's skill keys.",
+      "pattern": "55 8B EC 53 56 57 8B F9 8B F2 8B D8 8B C3 E8 ?? ?? ?? ?? 84 C0 74 69 83 BB 8E 00 00 00 00"
+    },
+    "kCompanionWalk": {
+      "note": "companion walk: The companions' counterpart of kWalk; sends `ptctl`.",
+      "pattern": "55 8B EC 83 C4 E4 53 56 57 8B F9 89 55 FC 8B D8 C6 45 FB 00 8B C3 E8"
+    },
+    "kDisconnect": {
+      "note": "disconnect: Closes the socket and runs the connection's end handler, which tears the world down and fades to the server selection. The server selection's back button runs it, and so does showing the login screen while connected.",
+      "pattern": "53 8B D8 8B 43 04 80 B8 34 43 00 00 00 75 06 80 7B 31 00 74"
+    },
+    "kFreeString": {
+      "note": "free string: Delphi RTL: LStrClr.",
+      "pattern": "8B 10 85 D2 74 1C C7 00 00 00 00 00 8B 4A F8"
+    },
+    "kGameAction": {
+      "note": "game action: Called by the key handler and by the buttons of the action bar with a number naming the action (see GameAction); sends `rest`, `req_exc`, `pjoin` and the like.",
+      "pattern": "55 8B EC 51 B9 09 00 00 00 6A 00 6A 00 49 75 F9 51 87 4D FC 53 56 8B DA 8B F0 33 C0 55 68 ?? ?? ?? ?? 64 FF 30 64 89 20 A1 ?? ?? ?? ?? 80 38 00 74 1A 8B C3 05 33 FC FF FF"
+    },
+    "kJoinMiniland": {
+      "note": "join miniland: Called by the miniland button of a row of the friend list with the friend's id: starts the five-second dance (`guri 2`, `guri 5 ...`) that sends `mjoin 1 <id>` when it ends.",
+      "pattern": "55 8B EC 6A 00 6A 00 53 8B DA 33 C0 55 68 ?? ?? ?? ?? 64 FF 30 64 89 20 6A FE 68 88 13 00 00 B9 27 00 00 00"
+    },
+    "kNewString": {
+      "note": "new string: Delphi RTL: LStrFromPCharLen.",
+      "pattern": "53 56 57 89 C3 89 D6 89 CF 89 F8 E8 ?? ?? ?? ?? 89 F9 89 C7 85 F6"
+    },
+    "kPartnerSkill": {
+      "note": "partner skill: Called by the buttons and keys of the partner's skills; see kPetSkill.",
+      "pattern": "53 56 57 55 83 C4 E8 88 4C 24 08 89 54 24 04 89 04 24 8B 2D ?? ?? ?? ?? A1 ?? ?? ?? ?? 80 38 00 0F 85 ?? ?? ?? ?? E8 ?? ?? ?? ?? 31 44 24 04 89 2D ?? ?? ?? ?? A1 ?? ?? ?? ?? 8B 00 E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? E8 ?? ?? ?? ?? 31 44 24 04 8B 44 24 04 89 44 24 10 8B 45 00 E8 ?? ?? ?? ?? 48 85 C0 0F 8C ?? ?? ?? ?? 40 89 44 24 14 33 F6 C6 44 24 09 00 A1 ?? ?? ?? ?? 8B 00 E8 ?? ?? ?? ?? 8B D8 4B 85 DB 7C 4A 43 33 FF 8B D7 A1 ?? ?? ?? ?? 8B 00 E8 ?? ?? ?? ?? 8B 80 EC 00 00 00 50 8B 45 00 8B D6 E8 ?? ?? ?? ?? 8B 40 7C 5A 3B 50 08 75 1B 8B 45 00 8B D6 E8 ?? ?? ?? ?? 8B 40 7C 80 B8 91 00 00 00"
+    },
+    "kPetSkill": {
+      "note": "pet skill: Called by the buttons and keys of the pet's skills with the skill in the slot, and CL set while its cooldown has not begun. For every companion that is a pet and shown in the party frames, takes its own target, or the game's, and gives it the skill through kCompanionAttack. The two routines are the same up to the flag they test: npc::kIsPet here, npc::kIsPartner in kPartnerSkill.",
+      "pattern": "53 56 57 55 83 C4 E8 88 4C 24 08 89 54 24 04 89 04 24 8B 2D ?? ?? ?? ?? A1 ?? ?? ?? ?? 80 38 00 0F 85 ?? ?? ?? ?? E8 ?? ?? ?? ?? 31 44 24 04 89 2D ?? ?? ?? ?? A1 ?? ?? ?? ?? 8B 00 E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? E8 ?? ?? ?? ?? 31 44 24 04 8B 44 24 04 89 44 24 10 8B 45 00 E8 ?? ?? ?? ?? 48 85 C0 0F 8C ?? ?? ?? ?? 40 89 44 24 14 33 F6 C6 44 24 09 00 A1 ?? ?? ?? ?? 8B 00 E8 ?? ?? ?? ?? 8B D8 4B 85 DB 7C 4A 43 33 FF 8B D7 A1 ?? ?? ?? ?? 8B 00 E8 ?? ?? ?? ?? 8B 80 EC 00 00 00 50 8B 45 00 8B D6 E8 ?? ?? ?? ?? 8B 40 7C 5A 3B 50 08 75 1B 8B 45 00 8B D6 E8 ?? ?? ?? ?? 8B 40 7C 80 B8 92 00 00 00"
+    },
+    "kPickUp": {
+      "note": "pick up: Called by the handler of a click on an entity when it is an item: walks to the item with kWalk and sends `get` once the character stands within reach (at once if it already does, else from the routine that runs when the walk ends).",
+      "pattern": "53 56 57 55 8B F2 8B F8 33 DB 8B C7 E8 ?? ?? ?? ?? 84 C0 0F 84 ?? ?? ?? ?? 85 F6 0F 84 ?? ?? ?? ?? 50 8B 45 04 A3"
+    },
+    "kReceivePacket": {
+      "note": "receive packet: Called by the socket's read loop once per decrypted packet; splits the text at spaces and runs the handler registered for its first word.",
+      "pattern": "55 8B EC 83 C4 F0 53 56 57 33 C9 89 4D F4 89 4D F0 89 55 FC 8B D8 8B 45 FC"
+    },
+    "kSelectTarget": {
+      "note": "select target: Sends `ncif` and fills the target's frame with its name, level and gauges.",
+      "pattern": "55 8B EC B9 06 00 00 00 6A 00 6A 00 49 75 F9 53 56 57 8B DA 89 45 FC 8B 35 ?? ?? ?? ?? 8B 3D ?? ?? ?? ?? 33 C0 55 68 ?? ?? ?? ?? 64 FF 30 64 89 20 8B 07 8B D3 E8 ?? ?? ?? ?? 8B 07 C6 40 51 01"
+    },
+    "kSendPacket": {
+      "note": "send packet: Called by ~90 routines of the game, each with a packet it just built; encrypts the text and writes it to the socket.",
+      "pattern": "53 56 8B F2 8B D8 EB 04 EB 05 39 19 8B D6 8B C3 E8 ?? ?? ?? ?? 84 C0 74 1A"
+    },
+    "kStartCharacter": {
+      "note": "start character: The double-click handler of the same buttons: on the selected slot, does what the start button does — locks the screen, fades out for two seconds and then sends `select <slot>`; or asks for a new name if the server wants one first.",
+      "pattern": "55 8B EC 6A 00 6A 00 53 56 57 8B F2 8B D8 33 C0 55 68 ?? ?? ?? ?? 64 FF 30 64 89 20 E8 ?? ?? ?? ?? 8D 45 FC 8B 15 ?? ?? ?? ?? 8B 12 E8 ?? ?? ?? ?? 8B 55 FC 8B 7E 60"
+    },
+    "kStopWalking": {
+      "note": "stop walking: Called wherever the game interrupts a walk; sends a last `walk` packet.",
+      "pattern": "53 56 57 55 83 C4 F8 8B D8 33 D2 8B 43 18 E8 ?? ?? ?? ?? C6 43 1C 00 8B C3 E8"
+    },
+    "kTalkToNpc": {
+      "note": "talk to npc: Called by the same handler for an NPC (or monster) the server gave a dialog: walks within reach and sends `npc_req`, the same way kPickUp sends `get`.",
+      "pattern": "53 56 57 55 8B F2 8B E8 33 DB A1 ?? ?? ?? ?? 80 38 00 0F 85 ?? ?? ?? ?? 8B C5 E8"
+    },
+    "kUseItem": {
+      "note": "use item: Called by the same handler with an item; builds the `u_i` packet.",
+      "pattern": "55 8B EC 33 C9 51 51 51 51 51 51 53 56 57 89 55 FC 8B F8 33 C0 55 68 ?? ?? ?? ?? 64 FF 30 64 89 20 A1 ?? ?? ?? ?? 80 38 00 0F 85 ?? ?? ?? ?? E8 ?? ?? ?? ?? 8D 55 FC 31 02 89 2D"
+    },
+    "kUseSkill": {
+      "note": "use skill: Called by the handler of the quick slots with the skill in the slot; reads the skill's range and target from its record and attacks the selected target, or the character itself for a skill cast on oneself.",
+      "pattern": "53 56 57 55 51 88 0C 24 8B F2 8B F8 E8 ?? ?? ?? ?? 31 C6 89 2D"
+    },
+    "kWalk": {
+      "note": "walk: Called by the handler of a click on the ground, right after kCancelAction; finds a way and sends the first `walk` packet.",
+      "pattern": "55 8B EC 83 C4 EC 53 56 57 66 89 4D FA 89 55 FC 8B F8 33 DB 8B C7 E8"
+    }
+  },
+  "globals": {
+    "kBossGauge": {
+      "note": "boss gauge: `rboss` packet handler, reading the monster id of the first bar (boss_gauge.kMonsterId) to decide which bar the packet is about. The reset routine used before differs in 3246.",
+      "operand": 3,
+      "pattern": "74 5E A1 ?? ?? ?? ?? 8B 00 8B 58 28 85 DB 74 32 8D 4D"
+    },
+    "kCharacterSelect": {
+      "note": "character select: A method of the screens' root widget: selects the slot with the number it is given.",
+      "operand": 1,
+      "pattern": "A1 ?? ?? ?? ?? 8B 00 81 E2 FF 00 00 00 E8 ?? ?? ?? ?? C3"
+    },
+    "kClock": {
+      "note": "clock: The routine that resets the game's timers; the `sr` handler reads this clock through a getter when it stamps a skill.",
+      "operand": 3,
+      "pattern": "33 C0 A3 ?? ?? ?? ?? 33 C0 A3 ?? ?? ?? ?? C6 05 ?? ?? ?? ?? 01 33 C0 A3 ?? ?? ?? ?? C6 05 ?? ?? ?? ?? 00 E8"
+    },
+    "kCompanions": {
+      "note": "companions: Function::kSelectTarget: looks up whether the new target is one of the companions.",
+      "operand": 12,
+      "pattern": "8A 53 04 88 10 8B 53 08 89 50 04 A1 ?? ?? ?? ?? 8B 00 8B D3 E8"
+    },
+    "kFriendList": {
+      "note": "friend list: `finit` packet handler: empties the friend list before filling it.",
+      "operand": 1,
+      "pattern": "A1 ?? ?? ?? ?? 8B 00 E8 ?? ?? ?? ?? 8B 45 FC 8B 10 FF 52 14 8B D8 4B 85 DB 7C 68"
+    },
+    "kGame": {
+      "note": "game: The routine that makes an entity the target: tells the server about the new target.",
+      "operand": 1,
+      "pattern": "A1 ?? ?? ?? ?? 8B 00 8B D6 E8 ?? ?? ?? ?? E8 ?? ?? ?? ?? 89 47 48"
+    },
+    "kInventory": {
+      "note": "inventory: The routine that picks the slot list an `inv` packet is about: its first case.",
+      "operand": 2,
+      "pattern": "8B 15 ?? ?? ?? ?? 8B 12 8B 92 28 02 00 00 89 10 E9"
+    },
+    "kLanguage": {
+      "note": "language: The routine that opens the data files at startup, once it has clamped the language number to the codes it knows: builds \"NSlangData\" + \"_\" + code + \".NOS\".",
+      "operand": 17,
+      "pattern": "C6 45 EB 01 A1 ?? ?? ?? ?? FF 30 68 ?? ?? ?? ?? A1 ?? ?? ?? ?? 0F B6 00 8B 15 ?? ?? ?? ?? FF 34 82"
+    },
+    "kLanguageCodes": {
+      "note": "language codes",
+      "operand": 26,
+      "pattern": "C6 45 EB 01 A1 ?? ?? ?? ?? FF 30 68 ?? ?? ?? ?? A1 ?? ?? ?? ?? 0F B6 00 8B 15 ?? ?? ?? ?? FF 34 82"
+    },
+    "kLoginScreen": {
+      "note": "login screen: Run halfway through the fade that takes the client back to the server selection.",
+      "operand": 1,
+      "pattern": "A1 ?? ?? ?? ?? 8B 00 C6 40 39 01 C3"
+    },
+    "kMapId": {
+      "note": "map id: `c_map` packet handler: stores the new map id.",
+      "operand": 1,
+      "pattern": "A3 ?? ?? ?? ?? 81 3D ?? ?? ?? ?? 9A 00 00 00 75"
+    },
+    "kMinimap": {
+      "note": "minimap: `c_map` packet handler: hands the new map id to the minimap.",
+      "operand": 1,
+      "pattern": "A1 ?? ?? ?? ?? 8B 00 8B 80 C8 00 00 00 8B 0D ?? ?? ?? ?? 33 D2 E8"
+    },
+    "kNetwork": {
+      "note": "network: A routine that sends a packet through the connection and then resets a counter.",
+      "operand": 1,
+      "pattern": "A1 ?? ?? ?? ?? 8B 00 E8 ?? ?? ?? ?? A1 ?? ?? ?? ?? 8B 00 33 D2 89 10"
+    },
+    "kPartnerSkillBar": {
+      "note": "partner skill bar: `pski` packet handler, comparing the third skill it got with the one the widget shows (TNTPartnerSlotWidget +0x11c). The handler of the partner's skill keys used before is shared by three widgets in 3246.",
+      "operand": 2,
+      "pattern": "8B 15 ?? ?? ?? ?? 8B 12 0F BF 92 1C 01 00 00 3B C2 74 01 43 85 DB 75 1B A1"
+    },
+    "kPetSkillBar": {
+      "note": "pet skill bar: `petski` packet handler: hides the pet's skills when the packet says there is no pet.",
+      "operand": 6,
+      "pattern": "83 F8 FE 75 33 A1 ?? ?? ?? ?? 8B 00 33 D2 E8"
+    },
+    "kPlayerManager": {
+      "note": "player manager: `c_map` packet handler: compares the previous player object with the manager's.",
+      "operand": 2,
+      "pattern": "8B 15 ?? ?? ?? ?? 8B 12 8B 52 20 3B C2 75 09 A1 ?? ?? ?? ?? 85 D2 75 11"
+    },
+    "kPortals": {
+      "note": "portals: `gp` packet handler: stores the target map of the portal it just appended.",
+      "operand": 2,
+      "pattern": "8B 15 ?? ?? ?? ?? 8B 12 89 44 B2 10 8D 4D C4 BA 03 00 00 00"
+    },
+    "kScene": {
+      "note": "scene: Minimap setup: reads the scene's grid to size the map.",
+      "operand": 1,
+      "pattern": "A1 ?? ?? ?? ?? 8B 00 8B 40 20 85 C0 0F 84 3B 01 00 00"
+    },
+    "kSecondBossGauge": {
+      "note": "second boss gauge: `rboss` packet handler: fills this bar when the first one shows another boss.",
+      "operand": 1,
+      "pattern": "A1 ?? ?? ?? ?? 8B 00 8B D6 E8 ?? ?? ?? ?? 33 DB A1 ?? ?? ?? ?? 8B 00 83 78 30 00"
+    },
+    "kSkillBar": {
+      "note": "skill bar: `sr` packet handler: looks up the skill whose cooldown the server reports. The jump after it is short in 3261 and near in 3246, so the pattern stops before it.",
+      "operand": 1,
+      "pattern": "A1 ?? ?? ?? ?? 8B 00 8B 80 60 01 00 00 E8 ?? ?? ?? ?? 8B D8 83 3B 00"
+    },
+    "kStatusBars": {
+      "note": "status bars: `stat` packet handler: hands the new HP to the status bars. The stack slot after it varies between builds (F0 in 3261, F4 in 3246).",
+      "operand": 3,
+      "pattern": "8B D0 A1 ?? ?? ?? ?? 8B 00 59 E8 ?? ?? ?? ?? 8D 4D ?? BA 02 00 00 00"
+    },
+    "kWorldScreen": {
+      "note": "world screen: The routine the friend list's miniland button runs: hands the packet to the world's dance, which sends it once the dance is over.",
+      "operand": 16,
+      "pattern": "55 8B EC 8B 45 10 50 8B 45 0C 50 8B 45 08 50 A1 ?? ?? ?? ?? 8B 00"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+name = "Damage meter"
+description = "How much damage every character on the map deals, with its hits, criticals, largest hit, kills and deaths."
+authors = ["@Velosand"]
+category = "combat"

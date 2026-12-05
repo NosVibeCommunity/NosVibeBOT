@@ -1,0 +1,39 @@
+[package]
+name = "nosvibebot-clients"
+description = "Game clients on this machine: finding them, reading them, injecting the DLL of NosVibeBOT, and the layouts of the game."
+version.workspace = true
+edition = "2024"
+license = "MIT"
+build = "build.rs"
+
+[features]
+# Developer tools that have no place in what players run: `inject_test`.
+dev-tools = []
+
+[dependencies]
+anyhow = "1.0.104"
+nosvibebot-game = { path = "../game" }
+nosvibebot-link = { path = "../link" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha1 = "0.11.0"
+tokio = { version = "1.54.1", features = ["sync"] }
+tracing = "0.1.44"
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_Networking_WinHttp",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Memory",
+    "Win32_System_SystemInformation",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+uuid = { version = "1.29.3", features = ["v4"] }

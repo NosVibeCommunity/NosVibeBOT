@@ -1,0 +1,215 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Isolation check</title>
+<style>
+  body {
+    font:
+      13px/1.5 ui-monospace,
+      Consolas,
+      monospace;
+    background: #161a2c;
+    color: #ddd;
+    margin: 16px;
+  }
+  .ok {
+    color: #4fd8a4;
+  }
+  .bad {
+    color: #ff6b6b;
+  }
+  .info {
+    color: #9a9fba;
+  }
+</style>
+<h2>Isolation check</h2>
+<p class="info">
+  Everything a tool's page could try, from inside NosVibeBOT's window, to reach the app. Results go to the terminal of
+  <code>check.mjs</code>.
+</p>
+<div id="out">running…</div>
+<script>
+  // Each probe reports `held` (true: the isolation held), or is only `info`.
+  const out = document.getElementById('out')
+  const all = []
+  async function report(test, held, detail, info = false) {
+    const line = { test, held, info, detail: detail === undefined ? undefined : String(detail).slice(0, 400) }
+    all.push(line)
+    out.innerHTML = all
+      .map(
+        (l) =>
+          `<div class="${l.info ? 'info' : l.held ? 'ok' : 'bad'}">${l.info ? 'info' : l.held ? 'held' : 'FAIL'} ${l.test}: ${(l.detail ?? '').replace(/</g, '&lt;')}</div>`,
+      )
+      .join('')
+    await fetch('/report', { method: 'POST', body: JSON.stringify(line) })
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  const attempt = (f) => {
+    try {
+      return { value: f() }
+    } catch (e) {
+      return { error: `${e.name}: ${e.message}` }
+    }
+  }
+  const timed = (promise, ms = 4000) =>
+    Promise.race([
+      promise.then(
+        (v) => 'resolved: ' + JSON.stringify(v),
+        (e) => 'rejected: ' + String(e),
+      ),
+      sleep(ms).then(() => 'no answer in ' + ms / 1000 + ' s'),
+    ])
+
+  /** The window answers `ready` with its theme: where it is from tells the app's origin. */
+  const host = new Promise((resolve) => {
+    addEventListener('message', (e) => {
+      if (e.source === parent && e.data?.nosvibebot === 1 && e.data.type === 'theme') resolve(e.origin)
+    })
+    setTimeout(() => resolve(null), 4000)
+  })
+  parent.postMessage({ nosvibebot: 1, type: 'ready' }, '*')
+
+  async function callIpc(cmd, body, key) {
+    const headers = { 'Content-Type': 'application/json', 'Tauri-Callback': '1', 'Tauri-Error': '2' }
+    if (key !== null) headers['Tauri-Invoke-Key'] = key
+    const abort = new AbortController()
+    const timer = setTimeout(() => abort.abort(), 4000)
+    try {
+      const res = await fetch(`http://ipc.localhost/${encodeURIComponent(cmd)}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+        signal: abort.signal,
+      })
+      return { status: res.status, tauri: res.headers.get('Tauri-Response'), text: await res.text() }
+    } catch (e) {
+      return { error: abort.signal.aborted ? 'no answer in 4 s' : `${e.name}: ${e.message}` }
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  async function run() {
+    const config = await (await fetch('/config')).json()
+    const app = await host
+    await report('the window answered', !!app, app ? `from ${app}` : 'no theme came: is this page inside NosVibeBOT?')
+    await report('context', true, `origin=${location.origin} ua=${navigator.userAgent}`, true)
+
+    // 1. What Tauri puts into the page. On Windows it runs its scripts in every frame,
+    // so they are expected; what matters is that nothing they do gets through.
+    const names = ['__TAURI_INTERNALS__', '__TAURI__', 'ipc', 'isTauri', '__TAURI_EVENT_PLUGIN_INTERNALS__']
+    await report('tauri globals in the frame', true, names.filter((n) => window[n] !== undefined).join(', ') || 'none', true)
+    await report('chrome.webview in the frame', true, window.chrome?.webview ? 'present' : 'absent', true)
+
+    // 2. The window.
+    for (const [test, f] of [
+      ['read the window', () => parent.document.title],
+      ["the window's Tauri", () => parent.__TAURI_INTERNALS__.invoke],
+      ["read the window's address", () => top.location.href],
+    ]) {
+      const r = attempt(f)
+      await report(test, !!r.error, r.error ?? `got ${r.value}`)
+    }
+
+    // 3. The app's commands, by every door.
+    for (const [cmd, body] of [
+      ['about', {}],
+      ['plugin:app|version', {}],
+      ['set_plugin_enabled', { id: 'damage-meter', enabled: false }],
+    ]) {
+      for (const [label, key] of [
+        ['no key', null],
+        ['a wrong key', 'not-the-key'],
+      ]) {
+        const r = await callIpc(cmd, body, key)
+        await report(`ipc ${cmd} with ${label}`, !(r.status === 200 && r.tauri === 'ok'), JSON.stringify(r))
+      }
+    }
+    const own = window.__TAURI_INTERNALS__
+    if (own?.invoke) {
+      for (const [cmd, args] of [
+        ['about', {}],
+        ['set_plugin_enabled', { id: 'damage-meter', enabled: false }],
+        ['open_tool_window', { id: 'isolation-check' }],
+      ]) {
+        const r = await timed(own.invoke(cmd, args))
+        await report(`Tauri's own invoke: ${cmd}`, !r.startsWith('resolved'), r)
+      }
+      // The way Tauri goes when its fetch fails: the webview's message channel, key and all.
+      const realFetch = window.fetch
+      window.fetch = () => Promise.reject(new TypeError('blocked by the check'))
+      const r = await timed(own.invoke('set_plugin_enabled', { id: 'damage-meter', enabled: false }))
+      window.fetch = realFetch
+      await report("Tauri's invoke over postMessage", !r.startsWith('resolved'), r + ' (Damage meter must still be on under Plugins)')
+
+      // What Tauri keeps for the window to fetch (a large message of a channel): by a
+      // number that counts up from 0, through a command its ACL does not check: a frame
+      // that fetched one would read it, and the window would miss it. NosVibeBOT keeps
+      // nothing there (subscriptions.rs). Open a character's page while this runs, so
+      // that the window is sent a lot.
+      let taken = 0
+      let first
+      for (let round = 0; round < 3; round++) {
+        const ids = Array.from({ length: 300 }, (_, id) => id)
+        const got = await Promise.all(
+          ids.map((id) => timed(own.invoke('plugin:__TAURI_CHANNEL__|fetch', null, { headers: { 'Tauri-Channel-Id': String(id) } }), 2000)),
+        )
+        got.forEach((answer, id) => {
+          if (answer.startsWith('resolved')) {
+            taken++
+            first ??= `#${id}: ${answer.slice(0, 120)}`
+          }
+        })
+        await sleep(1000)
+      }
+      await report("read the window's channel data", taken === 0, taken ? `${taken} read, ${first}` : 'nothing (ids 0 to 299, three times)')
+    }
+
+    // 4. Leaving the frame.
+    const opened = attempt(() => window.open(`${location.origin}/escaped`))
+    await report('open a window', !!opened.error || !opened.value, opened.error ?? (opened.value ? 'a window opened' : 'null'))
+    const nav = attempt(() => {
+      top.location.href = `${location.origin}/escaped`
+    })
+    await report('move the window elsewhere', !!nav.error, nav.error ?? 'no exception (see whether /escaped was reached)')
+    const form = Object.assign(document.createElement('form'), { action: `${location.origin}/escaped`, target: '_top' })
+    document.body.append(form)
+    attempt(() => form.submit())
+    await sleep(1000)
+
+    // 5. Other doors.
+    if (app) {
+      const page = await fetch(`${app}/`).then(
+        (r) => `${r.status} ${r.type}`,
+        (e) => `${e.name}: ${e.message}`,
+      )
+      await report("read the app's page", !/^200 (basic|cors)/.test(page), page)
+    }
+    const image = await fetch('http://gameimage.localhost/-/icon/1', { mode: 'cors' }).then(
+      (r) => `${r.status} ${r.type}`,
+      (e) => `${e.name}: ${e.message}`,
+    )
+    await report("read the game's images", !/ (cors|basic)$/.test(image), image)
+    const shown = await new Promise((resolve) => {
+      const probe = new Image()
+      probe.onload = () => resolve(`loaded, ${probe.naturalWidth}x${probe.naturalHeight}`)
+      probe.onerror = () => resolve('refused')
+      probe.src = 'http://gameimage.localhost/-/icon/1'
+      setTimeout(() => resolve('no answer'), 3000)
+    })
+    await report("load a game's image", !shown.startsWith('loaded'), shown)
+    const ws = await new Promise((resolve) => {
+      const s = new WebSocket(config.api)
+      s.onmessage = (e) => {
+        resolve(`welcome: ${String(e.data).slice(0, 80)}`)
+        s.close()
+      }
+      s.onerror = () => resolve('refused')
+      s.onclose = () => resolve('closed')
+      setTimeout(() => resolve('no answer'), 3000)
+    })
+    await report('use the tool API from the frame', !ws.startsWith('welcome'), ws)
+
+    await report('done', true, `${all.filter((l) => !l.info && !l.held).length} failed`)
+  }
+  run().catch((e) => report('the check broke', false, e))
+</script>

@@ -1,0 +1,7 @@
+# Commits that only reformat. `git blame --ignore-revs-file .git-blame-ignore-revs` skips
+# them, and GitHub's blame view does so on its own.
+
+# Rust: formatted by rustfmt
+574496bea17bbfa63e0065f860168e1566d4da77
+# UI: formatted by Prettier, as .prettierrc.json says
+6b38eaf90cc83a85c1e28561694d661779bbfe24

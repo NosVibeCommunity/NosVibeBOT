@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = ["apps/nosvibebot/src-tauri", "crates/bot", "crates/plugin-api", "crates/clients", "crates/configs", "crates/game", "crates/gamefiles", "crates/link", "crates/macros", "crates/runtime", "crates/tool-api", "plugins/*", "xtask"]
+
+[workspace.package]
+# The version of NosVibeBOT.
+version = "0.2.0"
+# The licence of NosVibeBOT, which its plugins have too.
+license = "MIT"
+
+# Never `panic = "abort"`, in any profile: a plugin that panics is caught and stopped alone
+# (crates/runtime/src/runtime/plugins.rs), and with it the app would end instead.
+[profile.release]
+lto = true
+strip = true

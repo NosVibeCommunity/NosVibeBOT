@@ -1,0 +1,5 @@
+name = "Template: background"
+description = "Warns in the log when a character's HP falls below a level you set."
+authors = ["@you"]
+# category = "utility"     # where it stands in the sidebar: combat, farming, utility or developer
+# default_enabled = true   # whether it is on until the player turns it off

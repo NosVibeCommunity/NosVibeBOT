@@ -1,0 +1,389 @@
+/* ---------- Settings: groups of settings, one per row ---------- */
+
+.settings-page {
+  /* The same width whatever the tab, the game layouts included: nothing moves when switching. */
+  max-width: 1040px;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.settings-page > * {
+  min-width: 0;
+}
+
+.settings-head {
+  margin-bottom: 0;
+}
+
+/* The tabs: a row along the top, the open one underlined in the accent. */
+.settings-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.settings-tabs a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 12px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font: 600 14px var(--font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+
+.settings-tabs a svg {
+  width: 16px;
+  height: 16px;
+}
+
+.settings-tabs a:hover {
+  color: var(--text);
+}
+
+.settings-tabs a[aria-selected='true'] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.settings-tabs a[aria-selected='true'] svg {
+  color: var(--accent);
+}
+
+.settings-panel {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.settings-section {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-xl);
+  background: var(--panel);
+  box-shadow: var(--specular);
+  overflow: hidden;
+}
+
+.settings-section > header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 22px;
+  background: linear-gradient(180deg, rgba(166, 178, 232, 0.035), transparent);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.settings-section h2 {
+  margin: 0;
+  font: 600 17px/1.2 var(--font-ui);
+}
+
+.settings-section > header p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.settings-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.settings-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.settings-rows > * {
+  margin: 0;
+  padding: 18px 22px;
+}
+
+.settings-rows > * + * {
+  border-top: 1px solid var(--line-soft);
+}
+
+/* A setting: what it is, and next to it the switch or buttons; a wide control goes below. */
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.settings-row[data-wide] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.settings-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.settings-text b {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.settings-text p {
+  margin: 4px 0 0;
+  max-width: 68ch;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.settings-control {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-row[data-wide] .settings-control {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.settings-row .switch {
+  width: 40px;
+  height: 22px;
+}
+
+.settings-row .switch::after {
+  width: 16px;
+  height: 16px;
+}
+
+.settings-row .switch:checked::after {
+  translate: 18px 0;
+}
+
+.settings-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-path {
+  display: flex;
+  gap: 8px;
+}
+
+.settings-path .field {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.settings-control .btn {
+  height: 36px;
+}
+
+/* Suggested folders can be long paths: they wrap rather than push the page wide. */
+.settings-suggestion {
+  justify-self: start;
+  align-self: flex-start;
+  height: auto;
+  min-height: 32px;
+  padding-block: 6px;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.settings-path-text {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 2px 0 8px;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+/* How a setting is doing: a dot of its tone, then what is said. */
+.settings-status {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.settings-status::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--faint);
+  translate: 0 -1px;
+}
+
+.settings-status[data-tone='ok']::before {
+  background: var(--go);
+}
+
+.settings-status[data-tone='warn']::before {
+  background: var(--warn);
+}
+
+.settings-status[data-tone='bad'] {
+  color: var(--bad);
+}
+
+.settings-status[data-tone='bad']::before {
+  background: var(--bad);
+}
+
+.settings-version {
+  margin: 0;
+  color: var(--faint);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .settings-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+}
+
+/* ---------- The names of the player's characters ---------- */
+
+dialog.names-dialog {
+  width: min(600px, calc(100vw - 32px));
+}
+
+dialog.names-dialog[open] {
+  height: auto;
+  max-height: calc(100dvh - 32px);
+  padding: 22px 24px;
+  gap: 16px;
+}
+
+.names-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.names-head > div {
+  flex: 1;
+}
+
+.names-head h2 {
+  margin: 0 0 4px;
+  font: 700 24px/1.1 var(--font-display);
+}
+
+.names-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.names-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.names-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.names-face {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.names-face .avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.names-face .glyph {
+  color: var(--muted);
+  font: 700 16px var(--font-display);
+}
+
+.names-who {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.names-who b,
+.names-who small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.names-who small {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.names-list .field {
+  flex: 0 1 200px;
+  min-width: 0;
+}
+
+.names-empty {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.names-dialog .notice-line {
+  margin: 0;
+}
+
+.names-dialog .m-actions {
+  justify-content: flex-end;
+}

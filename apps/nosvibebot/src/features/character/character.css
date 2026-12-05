@@ -1,0 +1,632 @@
+/* ---------- Character page ---------- */
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  margin-left: -6px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.back-link:hover {
+  color: var(--text);
+  background: rgba(166, 178, 232, 0.06);
+}
+
+.back-link svg {
+  width: 16px;
+  height: 16px;
+}
+
+.char-page {
+  --tint: var(--adventurer);
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* A tab that fits takes exactly the stage's height and scrolls its own parts. */
+.char-page[data-fits] {
+  height: 100%;
+}
+
+.char-head {
+  padding: 20px 40px 0;
+  flex: none;
+  background: radial-gradient(700px 220px at 0 0, color-mix(in srgb, var(--tint) 14%, transparent), transparent 70%);
+}
+
+.char-id {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(220px, 300px) auto;
+  grid-template-areas: 'face title bars bot';
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 12px;
+  padding-bottom: 22px;
+}
+
+.char-id .frame-portrait {
+  width: 92px;
+  height: 92px;
+}
+
+.char-id .frame-portrait .avatar {
+  width: 76px;
+  height: 76px;
+}
+
+.char-title {
+  grid-area: title;
+  min-width: 0;
+}
+
+.char-title h1 {
+  margin: 0;
+  font: 700 44px/1 var(--font-display);
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.char-title p {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.char-where span {
+  color: var(--faint);
+}
+
+.char-bars {
+  grid-area: bars;
+  display: grid;
+  gap: 6px;
+}
+
+/* ---------- Bot control ---------- */
+
+.botctl {
+  grid-area: bot;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+}
+
+.botctl[data-running] {
+  border-color: color-mix(in srgb, var(--go) 40%, transparent);
+  background: color-mix(in srgb, var(--go) 6%, var(--surface));
+}
+
+/*
+ * The same width whatever the bot is doing: what it says changes many times a second
+ * ("Attacking Small Wasp (1 around)"), and a card that grew and shrank with it would push
+ * the name and the bars about. What does not fit ends in an ellipsis; the title says it all.
+ */
+.botctl p {
+  flex: none;
+  width: 220px;
+  min-width: 0;
+  display: grid;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.botctl p b {
+  font: 600 17px/1.2 var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+.botctl[data-running] p b {
+  color: var(--go);
+}
+
+.botctl p span {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "Start bot" and "Stop bot" take the same room. */
+.botctl .act {
+  height: 40px;
+  width: 118px;
+}
+
+/* ---------- Tabs (character page and config dialogs) ---------- */
+
+.char-tabs,
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 40px;
+  border-bottom: 1px solid var(--line-soft);
+  flex: none;
+}
+
+.char-tabs-list {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.char-tabs-list a,
+.tabs button {
+  position: relative;
+  height: 46px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 500 15px var(--font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: color var(--t-fast);
+}
+
+.char-tabs-list a:hover,
+.tabs button:hover {
+  color: var(--text);
+}
+
+.char-tabs-list a[aria-selected='true'],
+.tabs button[aria-selected='true'] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.char-tabs-list a[aria-selected='true']::after,
+.tabs button[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+
+.set-picker,
+.tabs-end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.set-picker label,
+.tabs-end label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.set-picker select.field,
+.tabs-end select.field {
+  height: 32px;
+  width: 170px;
+  font-size: 13.5px;
+}
+
+.set-picker .chip,
+.tabs .tabs-end .chip {
+  height: 32px;
+}
+
+.tabs .tabs-end .chip::after {
+  content: none;
+}
+
+/* ---------- Tab body ---------- */
+
+.m-body {
+  flex: 1;
+  min-height: 0;
+  padding: 20px 24px 24px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  overflow-y: auto;
+}
+
+.char-body {
+  padding: 22px 40px 40px;
+  overflow: visible;
+}
+
+.m-body[data-fits] {
+  display: flex;
+  flex-direction: column;
+  /* Nothing to scroll while it all fits; on a short window the tab scrolls rather than clipping. */
+  overflow-y: auto;
+}
+
+.m-body .command {
+  margin-bottom: 0;
+}
+
+.m-body > .notice-line {
+  margin: 0;
+  flex: none;
+}
+
+.m-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.split {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.split.route {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+
+.split.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cfg-about-tab {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+
+.cfg-about-tab .pane {
+  align-self: start;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The Overview tab is the map alone, as large as the page allows. */
+div.overview {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+div.overview .minimap {
+  flex: 1;
+}
+
+.minimap-caption {
+  margin-left: auto;
+  align-self: center;
+  color: var(--muted);
+  font: 600 16px/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * A pane with nothing to scroll keeps its height; the ones that scroll give way, down to a
+ * height still worth using. On a short screen the column then scrolls as a whole, so
+ * nothing ever spills out below the page.
+ */
+.m-body[data-fits] .side {
+  overflow-y: auto;
+  margin-right: -8px;
+  padding-right: 8px;
+}
+
+.m-body[data-fits] .side > .pane:not(:has(.pane-scroll)) {
+  flex: none;
+}
+
+.m-body[data-fits] .side > .pane:has(.pane-scroll) {
+  min-height: 300px;
+}
+
+/* ---------- Panes ---------- */
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+}
+
+.pane.grow {
+  flex: 1;
+}
+
+.pane > h3 {
+  margin: 0;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 20px/1.1 var(--font-display);
+  letter-spacing: 0.01em;
+  flex: none;
+}
+
+.pane > h3 .count {
+  min-width: 24px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--muted);
+  font: 600 14px/1 var(--font-display);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pane > h3 .end {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.pane > h3 .chip {
+  height: 30px;
+  padding: 0 10px;
+  font: 500 13.5px var(--font-ui);
+}
+
+.pane > h3 .chip svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pane-note {
+  flex: none;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+
+.pane-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin-right: -8px;
+  padding-right: 8px;
+}
+
+.pane-empty {
+  height: 100%;
+  min-height: 90px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 0 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.pane-empty b {
+  color: var(--text);
+  font: 600 18px var(--font-display);
+}
+
+.pane-foot {
+  flex: none;
+  display: flex;
+  gap: 8px;
+}
+
+.pane-foot .btn {
+  height: 36px;
+  padding: 0 14px;
+}
+
+.pane .field {
+  background: var(--panel);
+}
+
+.pane > .chips {
+  flex: none;
+  flex-wrap: wrap;
+}
+
+.pane > .chips .chip {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 13.5px;
+}
+
+/* ---------- Facts & vitals ---------- */
+
+.facts {
+  margin: 0;
+  display: grid;
+}
+
+.facts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 8px 0;
+}
+
+.facts div + div {
+  border-top: 1px solid var(--line-soft);
+}
+
+.facts dt {
+  flex: none;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vitals {
+  display: grid;
+  gap: 6px;
+}
+
+/* ---------- Dialogs (config editors) ---------- */
+
+dialog {
+  --tint: var(--adventurer);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  width: min(1140px, calc(100vw - 32px));
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 40px 100px rgba(2, 3, 10, 0.7);
+}
+
+dialog::backdrop {
+  background: rgba(5, 7, 15, 0.72);
+  backdrop-filter: blur(6px);
+}
+
+dialog[open] {
+  animation: rise 0.18s var(--ease);
+  display: flex;
+  flex-direction: column;
+  height: min(840px, calc(100dvh - 32px));
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+dialog .tabs {
+  padding: 0 20px;
+}
+
+.m-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 64px 16px 24px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.m-who {
+  flex: 1;
+  min-width: 0;
+}
+
+.m-banner .cfg-banner-actions {
+  margin-right: 0;
+}
+
+.m-banner h2 {
+  font: 700 30px/1.05 var(--font-display);
+  margin: 0 0 4px;
+}
+
+.m-banner p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.m-banner .m-who p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-banner .icon-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.m-banner .cfg-name {
+  display: block;
+  width: 100%;
+  margin: -3px 0 3px -6px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: 700 30px/1.05 var(--font-display);
+  text-overflow: ellipsis;
+}
+
+.m-banner .cfg-name:hover {
+  background: rgba(166, 178, 232, 0.06);
+}
+
+.m-banner .cfg-name:focus {
+  outline: 0;
+  background: var(--shell);
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+
+/* ---------- Tablets ---------- */
+
+@media (max-width: 1180px) {
+  .char-id {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'face title bot'
+      'face bars bars';
+  }
+
+  .char-bars {
+    max-width: 520px;
+  }
+}

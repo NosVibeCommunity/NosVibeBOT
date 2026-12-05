@@ -1,0 +1,42 @@
+[package]
+name = "nosvibebot"
+version.workspace = true
+edition = "2024"
+license = "MIT"
+
+[[bin]]
+name = "NosVibeBOT"
+path = "src/main.rs"
+
+[features]
+# Serves the built UI from inside the executable instead of asking the dev server
+# for it. `pnpm build` sets it; `cargo run` without it shows http://localhost:5173.
+custom-protocol = ["tauri/custom-protocol"]
+# Adds `NosVibeBOT --inject-test <pid> <dll>`, for working on the injection itself. Never part
+# of a release: it loads any DLL into any process, as administrator.
+dev-tools = ["nosvibebot-clients/dev-tools"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+anyhow = "1.0.104"
+nosvibebot-runtime = { path = "../../../crates/runtime" }
+nosvibebot-clients = { path = "../../../crates/clients" }
+nosvibebot-configs = { path = "../../../crates/configs" }
+nosvibebot-game = { path = "../../../crates/game" }
+nosvibebot-gamefiles = { path = "../../../crates/gamefiles" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "sync", "time"] }
+tracing = "0.1.44"
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Console",
+    "Win32_System_Threading",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }

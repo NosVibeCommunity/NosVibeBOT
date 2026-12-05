@@ -1,0 +1,294 @@
+{
+  "results": {
+    "api.version": { "app": "0.2.0", "api": 2 },
+    "api.methods": ["api.methods", "api.version", "clients.list"],
+    "tool.register": {
+      "permissions": ["game.read", "packets.read"],
+      "token": "5f2b0c9d7a1e4f38b6c2d9e0a4f1b7c35f2b0c9d7a1e4f38b6c2d9e0a4f1b7c3"
+    },
+    "clients.list": [
+      {
+        "id": "4812-133800000000000000",
+        "pid": 4812,
+        "title": "NosTale",
+        "status": "connected",
+        "game": {
+          "player": {
+            "id": 771204,
+            "name": "Hero",
+            "class": "archer",
+            "level": 62,
+            "heroLevel": 4,
+            "hp": { "percent": 86, "current": 21430, "max": 24800 },
+            "mp": { "percent": 40, "current": 3200, "max": 8000 },
+            "position": { "x": 54, "y": 120 },
+            "direction": 2,
+            "speed": 12,
+            "title": { "vnum": 9300, "name": "Fox Hunter" },
+            "family": { "id": 17, "name": "Nightwatch" },
+            "isGm": false,
+            "portraitIcon": 32010,
+            "isResting": false,
+            "gold": 1250000,
+            "destination": { "x": 60, "y": 118 }
+          },
+          "map": {
+            "id": 1,
+            "name": "NosVille",
+            "width": 160,
+            "height": 175,
+            "portals": [
+              {
+                "position": { "x": 79, "y": 3 },
+                "area": { "from": { "x": 78, "y": 2 }, "to": { "x": 80, "y": 4 } },
+                "targetMap": 2,
+                "type": -1,
+                "id": 0
+              }
+            ]
+          }
+        },
+        "botRunning": true,
+        "blockedPackets": [{ "direction": "received", "header": "eff" }],
+        "layout": { "gameVersion": "0.9.3.3261", "layoutVersion": "0.9.3.3261", "exact": true },
+        "integrity": "official"
+      },
+      {
+        "id": "5120-133800000100000000",
+        "pid": 5120,
+        "title": "NosTale",
+        "status": "ready",
+        "error": "the DLL did not connect",
+        "layout": { "gameVersion": "0.9.3.3270", "layoutVersion": "0.9.3.3261", "exact": false, "problem": "2 checks failed" },
+        "integrity": "modified"
+      }
+    ],
+    "clients.get": { "id": "5120-133800000100000000", "pid": 5120, "title": "NosTale", "status": "injecting", "layout": { "exact": false }, "integrity": "official" },
+    "clients.inject": { "id": "5120-133800000100000000", "pid": 5120, "title": "NosTale", "status": "connected", "layout": { "exact": false }, "integrity": "official" },
+    "clients.ping": { "pipeMicros": 180, "uptimeMs": 3600000 },
+    "game.get": {
+      "player": {
+        "id": 771204,
+        "name": "Hero",
+        "class": "martial_artist",
+        "level": 30,
+        "heroLevel": 0,
+        "hp": { "percent": 100 },
+        "mp": { "percent": 100 },
+        "position": { "x": 10, "y": 10 },
+        "direction": 0,
+        "speed": 11,
+        "isGm": false,
+        "isResting": true
+      },
+      "map": { "id": 2, "name": "", "width": 100, "height": 100, "portals": [] }
+    },
+    "player.get": {
+      "id": 771204,
+      "name": "Hero",
+      "class": "swordsman",
+      "level": 62,
+      "heroLevel": 4,
+      "hp": { "percent": 86, "current": 21430, "max": 24800 },
+      "mp": { "percent": 40, "current": 3200, "max": 8000 },
+      "position": { "x": 54, "y": 120 },
+      "direction": 2,
+      "speed": 12,
+      "title": { "vnum": 9300, "name": "Fox Hunter" },
+      "family": { "id": 17, "name": "Nightwatch" },
+      "isGm": false,
+      "portraitIcon": 32010,
+      "isResting": false,
+      "gold": 1250000,
+      "destination": { "x": 60, "y": 118 }
+    },
+    "player.walk": true,
+    "player.stop": null,
+    "player.pickUp": null,
+    "player.collect": null,
+    "player.target": null,
+    "player.rest": null,
+    "map.get": {
+      "id": 1,
+      "name": "NosVille",
+      "width": 160,
+      "height": 175,
+      "portals": [{ "position": { "x": 79, "y": 3 }, "area": { "from": { "x": 78, "y": 2 }, "to": { "x": 80, "y": 4 } }, "type": 5, "id": 3 }]
+    },
+    "entities.list": [
+      {
+        "type": "player",
+        "id": 771300,
+        "name": "Other",
+        "class": "magician",
+        "level": 55,
+        "heroLevel": 0,
+        "hp": { "percent": 100 },
+        "mp": { "percent": 100 },
+        "position": { "x": 50, "y": 119 },
+        "direction": 6,
+        "speed": 11,
+        "isGm": false,
+        "isResting": false
+      },
+      {
+        "type": "monster",
+        "id": 2310,
+        "vnum": 333,
+        "name": "Fox",
+        "level": 20,
+        "heroLevel": 0,
+        "race": 1,
+        "icon": 8333,
+        "isBoss": false,
+        "hp": { "percent": 72 },
+        "mp": { "percent": 100 },
+        "position": { "x": 55, "y": 118 },
+        "direction": 2,
+        "speed": 9
+      },
+      {
+        "type": "npc",
+        "id": 9001,
+        "vnum": 2105,
+        "name": "Fibi",
+        "level": 45,
+        "heroLevel": 0,
+        "race": 0,
+        "icon": 10105,
+        "hp": { "percent": 100 },
+        "mp": { "percent": 100 },
+        "position": { "x": 53, "y": 121 },
+        "direction": 4,
+        "speed": 14,
+        "ownerId": 771204,
+        "isPartner": false,
+        "isPet": true
+      },
+      {
+        "type": "item",
+        "id": 91238,
+        "vnum": 2072,
+        "name": "Fox Fur",
+        "icon": 2072,
+        "quantity": 3,
+        "ownerId": 771204,
+        "isQuestItem": false,
+        "position": { "x": 54, "y": 120 }
+      }
+    ],
+    "entities.players": [],
+    "entities.monsters": [
+      {
+        "type": "monster",
+        "id": 2311,
+        "vnum": 388,
+        "name": "Chicken King",
+        "level": 30,
+        "heroLevel": 0,
+        "race": 2,
+        "icon": 8388,
+        "isBoss": true,
+        "hp": { "percent": 100 },
+        "mp": { "percent": 100 },
+        "position": { "x": 70, "y": 90 },
+        "direction": 0,
+        "speed": 5
+      }
+    ],
+    "entities.npcs": [],
+    "entities.items": [],
+    "entities.get": {
+      "type": "item",
+      "id": 91239,
+      "vnum": 1012,
+      "name": "Healing Potion",
+      "icon": 1012,
+      "quantity": 1,
+      "isQuestItem": true,
+      "position": { "x": 54, "y": 121 }
+    },
+    "inventory.get": [
+      {
+        "type": "main",
+        "slots": 48,
+        "items": [
+          { "slot": 0, "vnum": 1012, "name": "Healing Potion", "icon": 1012, "quantity": 99, "kind": "potion" },
+          { "slot": 1, "vnum": 2072, "name": "Fox Fur", "icon": 2072, "quantity": 12 }
+        ]
+      },
+      { "type": "equipment", "items": [] }
+    ],
+    "inventory.use": null,
+    "skills.list": [
+      {
+        "vnum": 240,
+        "castId": 3,
+        "name": "Triple Arrow",
+        "icon": 240,
+        "range": 10,
+        "castable": true,
+        "target": "entity",
+        "cooldown": { "totalMs": 6000, "remainingMs": 2500 }
+      },
+      { "vnum": 245, "castId": 8, "name": "Hawk Eye", "icon": 245, "range": 0, "castable": true, "target": "self" },
+      { "vnum": 250, "castId": 0, "name": "Bow Mastery", "icon": 250, "range": 0, "castable": false }
+    ],
+    "skills.use": null,
+    "companions.list": [
+      {
+        "id": 9001,
+        "kind": "pet",
+        "skills": [{ "slot": 0, "vnum": 663, "castId": 0, "name": "Bite", "icon": 663, "range": 1, "castable": true, "target": "entity" }]
+      },
+      { "id": 9002, "kind": "partner", "skills": [] }
+    ],
+    "companions.walk": 2,
+    "companions.attack": 1,
+    "companions.useSkill": null,
+    "login.screen": "character_selection",
+    "login.servers": [{ "id": 1, "name": "Dragonveil", "channels": [{ "id": 1, "load": 7, "loadLevel": 1 }] }],
+    "login.selectServer": null,
+    "login.characters": [{ "slot": 0, "name": "Hero", "class": "archer", "level": 62, "heroLevel": 4, "mustRename": false }],
+    "login.selectCharacter": null,
+    "login.logout": null,
+    "friends.list": [{ "id": 771300, "name": "Other", "online": true, "relation": 0 }],
+    "friends.joinMiniland": null,
+    "packets.send": null,
+    "packets.blocked": [{ "direction": "sent", "header": "say" }],
+    "packets.block": null,
+    "catalog.search": [
+      { "vnum": 333, "name": "Fox", "icon": 8333, "level": 20, "isBoss": true },
+      { "vnum": 2072, "name": "Fox Fur", "icon": 2072 }
+    ],
+    "images.get": { "png": "iVBORw0KGgo=" },
+    "bot.get": {
+      "loadout": { "combat": "c1", "skills": "s1", "items": "i1", "drops": "d1", "packets": "p1", "routes": ["r1", "r2"], "macros": ["m1"] },
+      "status": { "running": false, "error": "The character died" }
+    },
+    "bot.start": null,
+    "bot.stop": true,
+    "subscribe": { "subscription": 7 },
+    "unsubscribe": true,
+    "subscriptions": [
+      { "subscription": 7, "topic": "packets", "client": "4812-133800000000000000" },
+      { "subscription": 8, "topic": "clients", "client": null }
+    ]
+  },
+  "events": {
+    "packets": { "seq": 5120, "time": 1763560000123, "direction": "received", "text": "drop 2072 91238 54 120 3 0 -1", "blocked": true, "injected": true },
+    "entities": {
+      "kind": "changes",
+      "updated": [
+        { "type": "item", "id": 91238, "vnum": 2072, "name": "Fox Fur", "icon": 2072, "quantity": 3, "isQuestItem": false, "position": { "x": 54, "y": 120 } }
+      ],
+      "moved": [
+        { "type": "monster", "id": 2310, "x": 55, "y": 118, "direction": 2 },
+        { "type": "item", "id": 91238, "x": 54, "y": 121 }
+      ],
+      "removed": [{ "type": "monster", "id": 2299 }]
+    },
+    "clients": [{ "id": "5120-133800000100000000", "pid": 5120, "title": "NosTale", "status": "ready", "layout": { "exact": false }, "integrity": "official" }],
+    "bot": { "running": true, "activity": "Fighting Fox" }
+  }
+}

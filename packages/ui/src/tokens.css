@@ -1,0 +1,63 @@
+:root {
+  color-scheme: dark;
+
+  /* Night ink: cool blue-violet depths, lighter as surfaces come forward. */
+  --shell: #0b0e1b;
+  --panel: #0f1324;
+  --surface: #151a2e;
+  --card: #1a2038;
+  --card-hi: #212842;
+  --elevated: #2a3250;
+
+  /* Hairlines, tinted with the same blue so they never read as grey. */
+  --line: rgba(166, 178, 232, 0.14);
+  --line-soft: rgba(166, 178, 232, 0.08);
+  --line-hi: rgba(166, 178, 232, 0.24);
+  --specular: inset 0 1px 0 rgba(220, 226, 255, 0.04);
+
+  /* Parchment ink: warm text on cool ground. */
+  --text: #efe8d8;
+  --muted: #9a9fba;
+  --faint: #646a88;
+
+  /* Ember gold: actions, the current place, keyboard focus. */
+  --accent: #f0b44c;
+  --accent-hi: #f7c66e;
+  --accent-ink: #1d1404;
+  --focus: var(--accent);
+
+  /* Live: a bot that is running, and nothing else that would dilute it. */
+  --go: #4fd8a4;
+  --go-ink: #04261a;
+
+  /* The game's own gauge colours, and the tones of trouble. */
+  --hp: #ef4f5f;
+  --mp: #4b8df5;
+  --warn: #ff9a4d;
+  --bad: #ff6b6b;
+
+  /* Class accents */
+  --swordsman: #e8624f;
+  --archer: #4cbf7b;
+  --magician: #9479ff;
+  --martial: #f09a3e;
+  --adventurer: #7c88a8;
+
+  /* Layout metrics */
+  --sidebar-w: 236px;
+  --gap: 12px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Typography: one family, two widths. Condensed carries names, numbers and titles. */
+  --font-ui: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-fast: 140ms var(--ease);
+  --t-med: 220ms var(--ease);
+}

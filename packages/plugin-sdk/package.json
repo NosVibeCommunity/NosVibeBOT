@@ -1,0 +1,11 @@
+{
+  "name": "@nosvibebot/plugin-sdk",
+  "version": "0.2.0",
+  "private": true,
+  "description": "What the UI of a NosVibeBOT plugin is written against.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

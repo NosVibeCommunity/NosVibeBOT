@@ -1,0 +1,13 @@
+/* The plugin's own layout. Colours and sizes are the variables of @nosvibebot/ui (tokens.css). */
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+
+.list b {
+  color: var(--text);
+}

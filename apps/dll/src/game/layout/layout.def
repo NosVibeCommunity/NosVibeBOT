@@ -1,0 +1,395 @@
+// The schema of the game layout: the name and type of every value the DLL needs to know
+// about the game client. The values themselves are not part of the DLL: they come from
+// NosVibeBOT as a layout JSON, one per version of the game (see layout.hpp).
+//
+// Included several times, each time with some of these macros defined:
+//
+//   NOSVIBEBOT_GLOBAL(name)                     a global of the game, found by a code signature
+//   NOSVIBEBOT_FUNCTION(name)                   a routine of the game, found by its first instructions
+//   NOSVIBEBOT_CLASS(name)                      a Delphi class, found by its name; its size is checked
+//   NOSVIBEBOT_FIELD(group, name, type, owner)  an offset inside an object; `owner` is the class it
+//                                             must fit in, or kUntracked
+//   NOSVIBEBOT_CONSTANT(group, name, type)      a number the game uses (a flag, a size, a code)
+//
+// The layout JSON names entries the way they are written here: globals, functions and classes
+// by name ("kPlayerManager"), fields and constants as "group.name" ("player.kName").
+// Adding an entry here means adding it to every layout (Game layouts in the app adds what is missing).
+// Removing one is harmless: the layouts may keep it, the DLL ignores what it does not know.
+
+#ifndef NOSVIBEBOT_GLOBAL
+#define NOSVIBEBOT_GLOBAL(name)
+#endif
+#ifndef NOSVIBEBOT_FUNCTION
+#define NOSVIBEBOT_FUNCTION(name)
+#endif
+#ifndef NOSVIBEBOT_CLASS
+#define NOSVIBEBOT_CLASS(name)
+#endif
+#ifndef NOSVIBEBOT_FIELD
+#define NOSVIBEBOT_FIELD(group, name, type, owner)
+#endif
+#ifndef NOSVIBEBOT_CONSTANT
+#define NOSVIBEBOT_CONSTANT(group, name, type)
+#endif
+
+// ---------------------------------------------------------------------------
+// Globals. Each is the address of a variable: a slot to follow with memory::global(),
+// except kMapId and kClock, which hold the value itself.
+// ---------------------------------------------------------------------------
+
+NOSVIBEBOT_GLOBAL(kPlayerManager)    // -> TPlayerObjManager
+NOSVIBEBOT_GLOBAL(kScene)            // -> TSceneManager
+NOSVIBEBOT_GLOBAL(kMinimap)          // -> TNTMiniMapWidget
+NOSVIBEBOT_GLOBAL(kStatusBars)       // -> TNTCharacterSummaryInfoWidget
+NOSVIBEBOT_GLOBAL(kMapId)            // the current map id itself (an int), not a pointer
+NOSVIBEBOT_GLOBAL(kNetwork)          // -> the connection to the game server; see `network`
+NOSVIBEBOT_GLOBAL(kInventory)        // -> TNTCharacterInventoryInfoWidget
+NOSVIBEBOT_GLOBAL(kSkillBar)         // -> TNTNewCharacterSkillInfoWidget
+NOSVIBEBOT_GLOBAL(kClock)            // the game's clock itself (milliseconds, an unsigned int), not a pointer
+NOSVIBEBOT_GLOBAL(kGame)             // -> the object the game's input handlers and packet builders are methods of
+NOSVIBEBOT_GLOBAL(kCompanions)       // -> TCtrlObjManagerList: the pets and the partner that follow the character
+NOSVIBEBOT_GLOBAL(kPortals)          // -> the first portal of the map: a Delphi dynamic array of records; see `portal`
+NOSVIBEBOT_GLOBAL(kPetSkillBar)      // -> TNTPetSKillSlotWidget: the pet's skills
+NOSVIBEBOT_GLOBAL(kPartnerSkillBar)  // -> TNTPartnerSlotWidget: the partner's skills
+NOSVIBEBOT_GLOBAL(kBossGauge)        // -> TNTBossGauge: the bar of the boss the server names in `rboss`
+NOSVIBEBOT_GLOBAL(kSecondBossGauge)  // -> TNTBossGauge: the bar of a second boss shown at the same time
+NOSVIBEBOT_GLOBAL(kWorldScreen)      // -> TNaviWidget: the world; shown while a character is in the game
+NOSVIBEBOT_GLOBAL(kCharacterSelect)  // -> TCharacterSelectWidget: the character selection
+NOSVIBEBOT_GLOBAL(kLoginScreen)      // -> TNTLoginWidget: the login screen, which holds the server selection
+NOSVIBEBOT_GLOBAL(kFriendList)       // -> TBuddyWidget: the friend list
+NOSVIBEBOT_GLOBAL(kLanguage)         // -> the number of the client's language (a byte), an index into kLanguageCodes
+NOSVIBEBOT_GLOBAL(kLanguageCodes)    // -> an array of AnsiStrings, the language codes: "UK", "DE", "FR", ...
+
+// ---------------------------------------------------------------------------
+// Functions. All use Delphi's `register` convention: arguments in EAX, EDX, ECX, further
+// ones on the stack (pushed in the order listed, removed by the routine). The two packet
+// routines are hooked, so their signatures must spell out their first instructions without
+// wildcards. The routines from kWalk on are what the game runs when the player clicks or
+// presses a key; several check their caller, so they are only called through call_game().
+// ---------------------------------------------------------------------------
+
+NOSVIBEBOT_FUNCTION(kSendPacket)        // (EAX: the network object, EDX: AnsiString) every packet the game sends
+NOSVIBEBOT_FUNCTION(kReceivePacket)     // (EAX: network::kPacketHandlers, EDX: AnsiString) every packet it received
+NOSVIBEBOT_FUNCTION(kNewString)         // (EAX: address of an AnsiString variable, EDX: characters, ECX: length)
+NOSVIBEBOT_FUNCTION(kFreeString)        // (EAX: address of an AnsiString variable)
+NOSVIBEBOT_FUNCTION(kWalk)              // (EAX: TPlayerObjManager, EDX: cell as y << 16 | x, ECX: 0, stack: 1) -> AL: a way was found
+NOSVIBEBOT_FUNCTION(kStopWalking)       // (EAX: TPlayerObjManager) ends the walk at the cell the character is on
+NOSVIBEBOT_FUNCTION(kCancelAction)      // (EAX: TPlayerObjManager) forgets the attack the character was about to make
+NOSVIBEBOT_FUNCTION(kAttack)            // (EAX: TPlayerObjManager, EDX: map object) attacks it with the skill chosen by kUseSkill
+NOSVIBEBOT_FUNCTION(kSelectTarget)      // (EAX: Global::kGame, EDX: map object) what a click on an entity does
+NOSVIBEBOT_FUNCTION(kUseSkill)          // (EAX: Global::kGame, EDX: record of the skill data, CL: 1) what a skill's key does
+NOSVIBEBOT_FUNCTION(kUseItem)           // (EAX: Global::kGame, EDX: content of an inventory slot) what an item's key does
+NOSVIBEBOT_FUNCTION(kCompanionWalk)     // (EAX: TSvrCtlObjManager, EDX: cell, ECX: 0, stack: 1, 0) -> AL: a way was found
+NOSVIBEBOT_FUNCTION(kCompanionAttack)   // (EAX: TSvrCtlObjManager, EDX: map object, ECX: the same, stack: 0)
+NOSVIBEBOT_FUNCTION(kPickUp)            // (EAX: TPlayerObjManager, EDX: TMapItemObj) -> AL: on the way
+NOSVIBEBOT_FUNCTION(kTalkToNpc)         // (EAX: TPlayerObjManager, EDX: map object) -> AL: on the way; sends `npc_req` once there
+NOSVIBEBOT_FUNCTION(kGameAction)        // (EAX: Global::kGame, EDX: a game_action constant, ECX: 0) the keys of the action bar
+NOSVIBEBOT_FUNCTION(kPetSkill)          // (EAX: Global::kGame, EDX: record of the skill data, CL: ready) a pet skill's key
+NOSVIBEBOT_FUNCTION(kPartnerSkill)      // (EAX: Global::kGame, EDX: record of the skill data, CL: ready) the same for the partner
+NOSVIBEBOT_FUNCTION(kClickCharacter)    // (EAX: TCharacterSelectWidget, EDX: the slot's button) a click on a slot
+NOSVIBEBOT_FUNCTION(kStartCharacter)    // (EAX: TCharacterSelectWidget, EDX: the slot's button) a double click on it
+NOSVIBEBOT_FUNCTION(kClickServer)       // (EAX: TNTNewServerSelectWidget2, EDX: button tagged with the row) a click on a server
+NOSVIBEBOT_FUNCTION(kClickChannel)      // (EAX: TNTNewServerSelectWidget2, EDX: button tagged with the row) a click on a channel
+NOSVIBEBOT_FUNCTION(kDisconnect)        // (EAX: Global::kNetwork) ends the connection; back to the server selection
+NOSVIBEBOT_FUNCTION(kJoinMiniland)      // (EAX: Global::kGame, EDX: character id) the friend list's miniland button
+
+// ---------------------------------------------------------------------------
+// Classes: the Delphi classes relied on, with the instance size their fields were
+// verified against. A different size means the class changed: re-verify its fields.
+// ---------------------------------------------------------------------------
+
+NOSVIBEBOT_CLASS(kPlayerManager)
+NOSVIBEBOT_CLASS(kMapObject)      // base of everything that stands on a map
+NOSVIBEBOT_CLASS(kMovingObject)   // base of players, monsters and NPCs
+NOSVIBEBOT_CLASS(kPlayer)
+NOSVIBEBOT_CLASS(kMonster)
+NOSVIBEBOT_CLASS(kNpc)            // extends kMonster
+NOSVIBEBOT_CLASS(kItem)
+NOSVIBEBOT_CLASS(kObjectList)
+NOSVIBEBOT_CLASS(kScene)
+NOSVIBEBOT_CLASS(kMinimap)
+NOSVIBEBOT_CLASS(kStatusBars)
+NOSVIBEBOT_CLASS(kInventory)
+NOSVIBEBOT_CLASS(kSpecialistBag)
+NOSVIBEBOT_CLASS(kCostumeBag)
+NOSVIBEBOT_CLASS(kSkillBar)
+NOSVIBEBOT_CLASS(kSlotList)
+NOSVIBEBOT_CLASS(kCompanion)
+NOSVIBEBOT_CLASS(kCompanionList)
+NOSVIBEBOT_CLASS(kPetSkillBar)
+NOSVIBEBOT_CLASS(kPartnerSkillBar)
+NOSVIBEBOT_CLASS(kBossGauge)
+NOSVIBEBOT_CLASS(kWorldScreen)
+NOSVIBEBOT_CLASS(kCharacterSelect)
+NOSVIBEBOT_CLASS(kLoginScreen)
+NOSVIBEBOT_CLASS(kServerSelect)
+NOSVIBEBOT_CLASS(kNetworkClient)  // what Global::kNetwork holds
+NOSVIBEBOT_CLASS(kServerList)
+NOSVIBEBOT_CLASS(kFriendList)
+
+// ---------------------------------------------------------------------------
+// Fields and constants, grouped by the object they belong to. Which handler of the game
+// each value was taken from is noted next to it in the layout.
+// ---------------------------------------------------------------------------
+
+// player_manager
+NOSVIBEBOT_FIELD(player_manager, kPlayer, Pointer, kPlayerManager)  // TMapPlayerObj
+NOSVIBEBOT_FIELD(player_manager, kInGame, std::uint8_t, kPlayerManager)  // bool: a character entered the game
+NOSVIBEBOT_FIELD(player_manager, kLegEnd, std::uint32_t, kPlayerManager)
+NOSVIBEBOT_FIELD(player_manager, kDestination, std::uint32_t, kPlayerManager)
+
+// map_object
+NOSVIBEBOT_FIELD(map_object, kId, std::uint32_t, kMapObject)  // the lists are sorted by it
+NOSVIBEBOT_FIELD(map_object, kX, std::int16_t, kMapObject)
+NOSVIBEBOT_FIELD(map_object, kY, std::int16_t, kMapObject)
+
+// moving_object
+NOSVIBEBOT_FIELD(moving_object, kDirection, std::uint8_t, kMovingObject)  // 0..7; `dir` handler
+NOSVIBEBOT_FIELD(moving_object, kSpeed, std::uint8_t, kMovingObject)  // `mv` and `cond` handlers
+NOSVIBEBOT_FIELD(moving_object, kActionState, std::uint8_t, kMovingObject)
+NOSVIBEBOT_FIELD(moving_object, kPath, Pointer, kMovingObject)
+NOSVIBEBOT_CONSTANT(moving_object, kRestingState, std::uint8_t)
+NOSVIBEBOT_CONSTANT(moving_object, kDeadState, std::uint8_t)
+NOSVIBEBOT_FIELD(moving_object, kHpPercent, std::uint8_t, kMovingObject)  // `stat` and `st` handlers
+NOSVIBEBOT_FIELD(moving_object, kMpPercent, std::uint8_t, kMovingObject)  // `stat` and `st` handlers
+NOSVIBEBOT_FIELD(moving_object, kLevel, std::uint8_t, kMovingObject)
+NOSVIBEBOT_FIELD(moving_object, kHeroLevel, std::uint8_t, kMovingObject)
+NOSVIBEBOT_FIELD(moving_object, kHasOwner, std::uint8_t, kMovingObject)  // bool
+NOSVIBEBOT_FIELD(moving_object, kOwnerId, std::int32_t, kMovingObject)  // character id, -1 if none
+
+// player
+NOSVIBEBOT_FIELD(player, kFamilyId, std::int32_t, kPlayer)  // negative if none
+NOSVIBEBOT_FIELD(player, kTitleVnum, std::int32_t, kPlayer)  // `titinfo` handler; 0 if none
+NOSVIBEBOT_FIELD(player, kClass, std::uint8_t, kPlayer)  // see kClassMask
+NOSVIBEBOT_FIELD(player, kName, Pointer, kPlayer)  // AnsiString
+NOSVIBEBOT_FIELD(player, kTitleName, Pointer, kPlayer)  // AnsiString; `titinfo` handler
+NOSVIBEBOT_FIELD(player, kFamilyName, Pointer, kPlayer)  // AnsiString, rank appended
+NOSVIBEBOT_FIELD(player, kAuthority, std::uint16_t, kPlayer)  // see kGameMasterBit
+NOSVIBEBOT_FIELD(player, kMorph, std::uint16_t, kPlayer)  // 0xffff: none; see kMorphIsMonster
+NOSVIBEBOT_FIELD(player, kMorphIsMonster, std::uint8_t, kPlayer)  // bool: kMorph is a monster's look, else its high byte is a specialist's
+NOSVIBEBOT_CONSTANT(player, kClassMask, std::uint8_t)
+NOSVIBEBOT_CONSTANT(player, kPortraitBase, std::uint16_t)  // the portrait of a character as itself; see read_player_at
+NOSVIBEBOT_CONSTANT(player, kSpecialistPortraitBase, std::uint16_t)  // the portrait of a character wearing a specialist
+NOSVIBEBOT_CONSTANT(player, kGameMasterBit, std::uint16_t)
+
+// monster
+NOSVIBEBOT_FIELD(monster, kLook, std::uint16_t, kMonster)
+NOSVIBEBOT_FIELD(monster, kVnum, std::uint16_t, kMonster)
+NOSVIBEBOT_FIELD(monster, kData, Pointer, kMonster)  // record of the monster data, below
+NOSVIBEBOT_FIELD(monster, kCustomName, Pointer, kMonster)  // AnsiString; usually null
+NOSVIBEBOT_CONSTANT(monster, kFaceIconBase, std::uint16_t)
+
+// monster_data
+NOSVIBEBOT_FIELD(monster_data, kName, Pointer, kUntracked)  // null-terminated, in the game's language
+NOSVIBEBOT_FIELD(monster_data, kLevel, std::int32_t, kUntracked)
+NOSVIBEBOT_FIELD(monster_data, kRace, std::int32_t, kUntracked)
+NOSVIBEBOT_FIELD(monster_data, kLook, std::int32_t, kUntracked)  // first number of the SETTING line
+NOSVIBEBOT_FIELD(monster_data, kFlags, std::uint32_t, kUntracked)
+NOSVIBEBOT_CONSTANT(monster_data, kBossBit, std::uint32_t)
+
+// boss_gauge
+NOSVIBEBOT_FIELD(boss_gauge, kVisible, std::uint8_t, kBossGauge)  // bool; the widget's own flag
+NOSVIBEBOT_FIELD(boss_gauge, kMonsterId, std::int32_t, kBossGauge)  // id of the monster on the map
+
+// npc
+NOSVIBEBOT_FIELD(npc, kIsPartner, std::uint8_t, kNpc)  // bool
+NOSVIBEBOT_FIELD(npc, kIsPet, std::uint8_t, kNpc)  // bool
+NOSVIBEBOT_FIELD(npc, kName, Pointer, kNpc)  // AnsiString
+
+// item
+NOSVIBEBOT_FIELD(item, kVnum, std::uint16_t, kItem)
+NOSVIBEBOT_FIELD(item, kData, Pointer, kItem)  // record of the item data, below
+NOSVIBEBOT_FIELD(item, kQuantity, std::int32_t, kItem)
+NOSVIBEBOT_FIELD(item, kOwnerId, std::int32_t, kItem)  // character id; not positive if none
+NOSVIBEBOT_FIELD(item, kFlags, std::uint8_t, kItem)  // see kQuestItemBit
+NOSVIBEBOT_CONSTANT(item, kQuestItemBit, std::uint8_t)
+
+// item_data
+NOSVIBEBOT_FIELD(item_data, kVnum, std::int32_t, kUntracked)
+NOSVIBEBOT_FIELD(item_data, kName, Pointer, kUntracked)  // null-terminated, in the game's language
+NOSVIBEBOT_FIELD(item_data, kBag, std::int16_t, kUntracked)  // the bag it is kept in: 1 main, 2 etc
+NOSVIBEBOT_FIELD(item_data, kType, std::int16_t, kUntracked)  // its type among the items of that bag
+NOSVIBEBOT_FIELD(item_data, kIcon, std::uint16_t, kUntracked)  // id in the game's icon archive
+
+// skill_data
+NOSVIBEBOT_FIELD(skill_data, kVnum, std::int32_t, kUntracked)
+NOSVIBEBOT_FIELD(skill_data, kName, Pointer, kUntracked)  // null-terminated, in the game's language
+NOSVIBEBOT_FIELD(skill_data, kCastId, std::int16_t, kUntracked)  // what `u_s` and `sr` packets call the skill
+NOSVIBEBOT_FIELD(skill_data, kCategory, std::int16_t, kUntracked)  // 1 for a skill the character casts
+NOSVIBEBOT_FIELD(skill_data, kRange, std::int16_t, kUntracked)  // in cells
+NOSVIBEBOT_FIELD(skill_data, kTarget, std::int32_t, kUntracked)  // 0 an entity, 1 the caster, 2 either, 3 a cell
+NOSVIBEBOT_CONSTANT(skill_data, kCastCategory, std::int16_t)
+NOSVIBEBOT_CONSTANT(skill_data, kCompanionCastCategory, std::int16_t)
+
+// inventory
+NOSVIBEBOT_FIELD(inventory, kEquipmentSlots, std::uint8_t, kInventory)  // slots the character may use
+NOSVIBEBOT_FIELD(inventory, kMainSlots, std::uint8_t, kInventory)
+NOSVIBEBOT_FIELD(inventory, kEtcSlots, std::uint8_t, kInventory)
+NOSVIBEBOT_FIELD(inventory, kGold, std::int32_t, kInventory)
+NOSVIBEBOT_FIELD(inventory, kEquipment, Pointer, kInventory)  // TNTItemList; bag 0
+NOSVIBEBOT_FIELD(inventory, kMain, Pointer, kInventory)  // TNTItemList; bag 1
+NOSVIBEBOT_FIELD(inventory, kEtc, Pointer, kInventory)  // TNTItemList; bag 2
+NOSVIBEBOT_FIELD(inventory, kSpecialists, Pointer, kInventory)  // TNTCardInventoryInfoWidget; bag 6
+NOSVIBEBOT_FIELD(inventory, kCostumes, Pointer, kInventory)  // TNTCostumeInventoryInfoWidget; bag 7
+
+// specialist_bag
+NOSVIBEBOT_FIELD(specialist_bag, kSlots, Pointer, kSpecialistBag)  // TNTItemList
+
+// costume_bag
+NOSVIBEBOT_FIELD(costume_bag, kSlots, Pointer, kCostumeBag)  // TNTItemList
+
+// skill_bar
+NOSVIBEBOT_FIELD(skill_bar, kSkills, Pointer, kSkillBar)  // TNTItemList; the skills the character has now
+
+// pet_skill_bar
+NOSVIBEBOT_FIELD(pet_skill_bar, kSkills, Pointer, kPetSkillBar)  // TNTItemList
+
+// partner_skill_bar
+NOSVIBEBOT_FIELD(partner_skill_bar, kSkills, Pointer, kPartnerSkillBar)  // TNTItemList
+
+// slot_list
+NOSVIBEBOT_FIELD(slot_list, kItems, Pointer, kSlotList)  // array of 32-bit pointers to slots
+NOSVIBEBOT_FIELD(slot_list, kCount, std::int32_t, kSlotList)
+
+// slot
+NOSVIBEBOT_FIELD(slot, kContent, Pointer, kUntracked)  // what is in the slot, below; null if empty
+NOSVIBEBOT_FIELD(slot, kIndex, std::uint16_t, kUntracked)  // position in the bag; for skills, the cast id
+NOSVIBEBOT_FIELD(slot, kLocked, std::uint8_t, kUntracked)  // bool: beyond the slots the character may use
+
+// slot_content
+NOSVIBEBOT_FIELD(slot_content, kData, Pointer, kUntracked)  // record of the item or skill data
+NOSVIBEBOT_FIELD(slot_content, kIcon, std::uint16_t, kUntracked)  // id in the game's icon archive
+NOSVIBEBOT_FIELD(slot_content, kQuantity, std::uint16_t, kUntracked)
+NOSVIBEBOT_FIELD(slot_content, kCooldown, std::uint32_t, kUntracked)  // in tenths of a second
+NOSVIBEBOT_FIELD(slot_content, kUsedAt, std::uint32_t, kUntracked)  // Global::kClock when the cooldown began
+NOSVIBEBOT_CONSTANT(slot_content, kCooldownUnitMs, std::uint32_t)
+
+// companion_list
+NOSVIBEBOT_FIELD(companion_list, kItems, Pointer, kCompanionList)  // array of 32-bit pointers
+NOSVIBEBOT_FIELD(companion_list, kCount, std::int32_t, kCompanionList)
+
+// companion
+NOSVIBEBOT_FIELD(companion, kObject, Pointer, kCompanion)  // TMapNpcObj
+
+// path
+NOSVIBEBOT_FIELD(path, kCount, std::int32_t, kUntracked)
+
+// object_list
+NOSVIBEBOT_FIELD(object_list, kItems, Pointer, kObjectList)  // array of 32-bit pointers
+NOSVIBEBOT_FIELD(object_list, kCount, std::int32_t, kObjectList)
+
+// network
+NOSVIBEBOT_FIELD(network, kPacketHandlers, Pointer, kUntracked)  // what kReceivePacket works on
+
+// status_bars
+NOSVIBEBOT_FIELD(status_bars, kHpGauge, Pointer, kStatusBars)  // gauge widget
+NOSVIBEBOT_FIELD(status_bars, kMpGauge, Pointer, kStatusBars)  // gauge widget
+NOSVIBEBOT_FIELD(status_bars, kPortrait, Pointer, kStatusBars)  // portrait widget
+
+// portrait
+NOSVIBEBOT_FIELD(portrait, kImage, Pointer, kUntracked)
+
+// image
+NOSVIBEBOT_FIELD(image, kIconId, std::uint16_t, kUntracked)  // id in the game's icon archive
+
+// gauge
+NOSVIBEBOT_FIELD(gauge, kMax, std::int32_t, kUntracked)
+NOSVIBEBOT_FIELD(gauge, kCurrent, std::int32_t, kUntracked)
+
+// scene
+NOSVIBEBOT_FIELD(scene, kPlayers, Pointer, kScene)  // TMapObjBaseList; includes the own character
+NOSVIBEBOT_FIELD(scene, kMonsters, Pointer, kScene)  // TMapObjBaseList
+NOSVIBEBOT_FIELD(scene, kNpcs, Pointer, kScene)  // TMapObjBaseList
+NOSVIBEBOT_FIELD(scene, kItems, Pointer, kScene)  // TMapObjBaseList
+NOSVIBEBOT_FIELD(scene, kGrid, Pointer, kScene)  // walkability grid
+
+// grid
+NOSVIBEBOT_FIELD(grid, kWidth, std::uint16_t, kUntracked)
+NOSVIBEBOT_FIELD(grid, kHeight, std::uint16_t, kUntracked)
+
+// portal
+NOSVIBEBOT_CONSTANT(portal, kSize, std::uint32_t)  // the handler indexes the array in steps of it
+NOSVIBEBOT_FIELD(portal, kX, std::int16_t, kUntracked)
+NOSVIBEBOT_FIELD(portal, kY, std::int16_t, kUntracked)
+NOSVIBEBOT_FIELD(portal, kLeft, std::int16_t, kUntracked)
+NOSVIBEBOT_FIELD(portal, kTop, std::int16_t, kUntracked)
+NOSVIBEBOT_FIELD(portal, kRight, std::int16_t, kUntracked)
+NOSVIBEBOT_FIELD(portal, kBottom, std::int16_t, kUntracked)
+NOSVIBEBOT_FIELD(portal, kTargetMap, std::int32_t, kUntracked)  // as the server sent it
+NOSVIBEBOT_FIELD(portal, kType, std::int16_t, kUntracked)  // picks the effect drawn; -1 and up
+NOSVIBEBOT_FIELD(portal, kId, std::int16_t, kUntracked)
+
+// minimap
+NOSVIBEBOT_FIELD(minimap, kNameLabel, Pointer, kMinimap)  // label widget
+
+// label
+NOSVIBEBOT_FIELD(label, kText, Pointer, kUntracked)  // WideString
+
+// widget
+NOSVIBEBOT_FIELD(widget, kVisible, std::uint8_t, kUntracked)  // bool
+NOSVIBEBOT_FIELD(widget, kEnabled, std::uint8_t, kUntracked)  // bool: takes clicks
+
+// button
+NOSVIBEBOT_FIELD(button, kTag, std::int32_t, kUntracked)
+NOSVIBEBOT_CONSTANT(button, kSize, std::uint32_t)
+
+// character_select
+NOSVIBEBOT_CONSTANT(character_select, kSlotSize, std::uint32_t)  // the handlers index the records in steps of it
+NOSVIBEBOT_FIELD(character_select, kSelectedSlot, std::int32_t, kCharacterSelect)  // kNoSlot if none
+NOSVIBEBOT_FIELD(character_select, kSlots, CharacterSlots, kCharacterSelect)  // kSlotCount records of kSlotSize
+NOSVIBEBOT_FIELD(character_select, kSlotButtons, SlotButtons, kCharacterSelect)
+NOSVIBEBOT_CONSTANT(character_select, kNoSlot, std::int32_t)
+
+// character_slot
+NOSVIBEBOT_FIELD(character_slot, kExists, std::uint8_t, kUntracked)  // bool
+NOSVIBEBOT_FIELD(character_slot, kName, Pointer, kUntracked)  // AnsiString
+NOSVIBEBOT_FIELD(character_slot, kLevel, std::uint8_t, kUntracked)
+NOSVIBEBOT_FIELD(character_slot, kHeroLevel, std::uint8_t, kUntracked)
+NOSVIBEBOT_FIELD(character_slot, kClass, std::uint8_t, kUntracked)  // class and gender, as player::kClass
+NOSVIBEBOT_FIELD(character_slot, kMustRename, std::uint8_t, kUntracked)  // bool
+
+// login_screen
+NOSVIBEBOT_FIELD(login_screen, kServerSelect, Pointer, kLoginScreen)  // TNTNewServerSelectWidget2
+
+// server_select
+NOSVIBEBOT_FIELD(server_select, kServerRows, ServerRows, kServerSelect)
+NOSVIBEBOT_FIELD(server_select, kServerHighlight, Pointer, kServerSelect)  // button
+NOSVIBEBOT_FIELD(server_select, kChannelHighlight, Pointer, kServerSelect)  // button
+NOSVIBEBOT_FIELD(server_select, kConnecting, std::uint8_t, kServerSelect)  // bool
+NOSVIBEBOT_FIELD(server_select, kConnectCountdown, std::int32_t, kServerSelect)
+NOSVIBEBOT_FIELD(server_select, kServerIds, ServerRows, kServerSelect)  // each server once
+NOSVIBEBOT_FIELD(server_select, kChannelRows, ChannelRows, kServerSelect)
+NOSVIBEBOT_FIELD(server_select, kListed, std::uint8_t, kServerSelect)  // bool: the lists are built
+
+// network_client
+NOSVIBEBOT_FIELD(network_client, kServers, Pointer, kNetworkClient)  // TGServerList
+
+// server_list
+NOSVIBEBOT_FIELD(server_list, kItems, Pointer, kServerList)  // array of 32-bit pointers
+NOSVIBEBOT_FIELD(server_list, kCount, std::int32_t, kServerList)
+
+// server_entry
+NOSVIBEBOT_FIELD(server_entry, kLoad, std::int16_t, kUntracked)
+NOSVIBEBOT_FIELD(server_entry, kServer, std::int16_t, kUntracked)
+NOSVIBEBOT_FIELD(server_entry, kChannel, std::int16_t, kUntracked)
+NOSVIBEBOT_FIELD(server_entry, kName, Pointer, kUntracked)  // null-terminated, the server's name
+
+// friend_list
+NOSVIBEBOT_FIELD(friend_list, kFriends, Pointer, kFriendList)  // a Delphi TList of entries
+NOSVIBEBOT_FIELD(friend_list, kItems, Pointer, kUntracked)  // of that TList: array of 32-bit pointers
+NOSVIBEBOT_FIELD(friend_list, kCount, std::int32_t, kUntracked)
+
+// friend_entry
+NOSVIBEBOT_FIELD(friend_entry, kName, Pointer, kUntracked)  // null-terminated
+NOSVIBEBOT_FIELD(friend_entry, kOnline, std::int32_t, kUntracked)  // bool
+NOSVIBEBOT_FIELD(friend_entry, kId, std::int32_t, kUntracked)
+NOSVIBEBOT_FIELD(friend_entry, kRelation, std::int32_t, kUntracked)
+
+// game_action: the numbers Function::kGameAction takes.
+NOSVIBEBOT_CONSTANT(game_action, kRest, std::uint32_t)  // `rest` for the character and its companions
+
+#undef NOSVIBEBOT_GLOBAL
+#undef NOSVIBEBOT_FUNCTION
+#undef NOSVIBEBOT_CLASS
+#undef NOSVIBEBOT_FIELD
+#undef NOSVIBEBOT_CONSTANT

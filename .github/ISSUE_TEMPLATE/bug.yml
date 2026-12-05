@@ -1,0 +1,42 @@
+name: Bug
+description: NosVibeBOT does something it should not, or does not do something it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A game update that broke NosVibeBOT is usually a layout, not a bug: see docs/LAYOUTS.md first.
+        Take your character's name and anything else private out of what you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it happen
+      placeholder: |
+        1. Inject a client
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: NosVibeBOT version or commit
+      description: Settings shows the version.
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game client version
+      description: The Game layouts page shows it, e.g. 0.9.3.3261.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The lines of `nosvibebot.log` (Settings opens the data folder) around the time it happened.
+      render: text

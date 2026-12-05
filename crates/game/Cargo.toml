@@ -1,0 +1,17 @@
+[package]
+name = "nosvibebot-game"
+description = "The game data model of NosVibeBOT: what it knows about a NosTale client."
+version.workspace = true
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+ts-rs = { version = "12", optional = true, features = ["no-serde-warnings"] }
+
+[dev-dependencies]
+serde_json = "1"
+
+[features]
+# Derives `ts_rs::TS`, from which the types of the UI are generated (`pnpm gen:types`).
+ts = ["dep:ts-rs"]

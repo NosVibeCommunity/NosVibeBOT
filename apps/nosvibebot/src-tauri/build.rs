@@ -1,0 +1,57 @@
+/// The commands of src/commands (a test there keeps the two lists the same). Naming them here makes each one a permission, so that
+/// only a window a capability names may call them (capabilities/default.json): without
+/// this list, every command is open to anything the webview shows.
+const COMMANDS: &[&str] = &[
+    "inject",
+    "inventory",
+    "skills",
+    "session_packets",
+    "change_session_packets",
+    "send_packet",
+    "search_catalog",
+    "route_ways",
+    "bot",
+    "loadout",
+    "equip",
+    "start_bot",
+    "stop_bot",
+    "run_macro",
+    "stop_macro",
+    "arm_macro",
+    "disarm_macro",
+    "library",
+    "put_configs",
+    "forget_configs",
+    "put_set",
+    "remove_set",
+    "layouts",
+    "layout",
+    "save_layout",
+    "remove_layout",
+    "check_layout",
+    "probe_layout",
+    "layout_template",
+    "about",
+    "open_folder",
+    "settings",
+    "set_game_data",
+    "discord",
+    "open_discord",
+    "set_minimize_to_tray",
+    "set_anonymous_names",
+    "shuffle_names",
+    "choose_names",
+    "set_plugin_enabled",
+    "plugin_call",
+    "answer_tool",
+    "forget_tool",
+    "tool_page",
+    "open_tool_window",
+    "subscribe",
+    "unsubscribe",
+];
+
+fn main() {
+    tauri_build::try_build(tauri_build::Attributes::new().app_manifest(tauri_build::AppManifest::new().commands(COMMANDS)))
+        .expect("cannot build the Tauri app");
+}

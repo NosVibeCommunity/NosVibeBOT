@@ -1,0 +1,23 @@
+{
+  "name": "@nosvibebot/example-damage-meter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An example tool: NosVibeBOT's damage meter as a program of its own, in TypeScript on Node, with a page in NosVibeBOT's window.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "node --test \"src/**/*.test.ts\" \"ui/**/*.test.ts\"",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@nosvibebot/embed": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^7.0.2"
+  }
+}

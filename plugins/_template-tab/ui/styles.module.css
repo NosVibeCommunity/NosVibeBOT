@@ -1,0 +1,7 @@
+/* The plugin's own layout. Colours and sizes are the variables of @nosvibebot/ui (tokens.css). */
+.tab {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  color: var(--muted);
+}

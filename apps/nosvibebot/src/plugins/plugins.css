@@ -1,0 +1,224 @@
+/* ---------- Plugins: the page that lists them, and the page of one ---------- */
+
+.plugins {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.plugins > .page-title,
+.plugins > .hero-sub {
+  margin-bottom: 0;
+}
+
+.plugin-group {
+  display: grid;
+  gap: 10px;
+}
+
+.plugin-group > h3 svg {
+  color: var(--focus);
+}
+
+.plugin-card {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+}
+
+.plugin-card[data-state='off'] {
+  background: transparent;
+}
+
+.plugin-card > header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.plugin-card > header > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.plugin-card > header p {
+  margin-top: 4px;
+}
+
+.plugin-card .notice-line {
+  margin: 0;
+}
+
+.plugin-state {
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--faint);
+}
+
+[data-state='running'] .plugin-state {
+  background: color-mix(in srgb, var(--go) 14%, transparent);
+  color: var(--go);
+}
+
+[data-state='failed'] .plugin-state {
+  background: color-mix(in srgb, var(--bad) 14%, transparent);
+  color: var(--bad);
+}
+
+.plugin-settings {
+  padding-top: 10px;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* The page of a plugin takes the height of the window: what it shows may fill it. */
+.plugin-page {
+  height: 100%;
+  min-height: 420px;
+  padding-bottom: 36px;
+  display: flex;
+  flex-direction: column;
+}
+
+.plugin-page > .hero-sub {
+  flex: none;
+}
+
+/* The pages of the plugins stand under Plugins in the sidebar, a step in. */
+/* ---------- The tools of the tool API: the question one asks, and those allowed ---------- */
+
+dialog.tool-request {
+  width: min(560px, calc(100vw - 32px));
+}
+
+dialog.tool-request[open] {
+  height: auto;
+  max-height: calc(100dvh - 32px);
+  padding: 22px 24px;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.tool-request h2,
+.tool-request h3 {
+  margin: 0;
+}
+
+.tool-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.tool-facts dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tool-facts dd {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* What a tool says and where it is are as long as they are: they break rather than hide. */
+.tool-facts dd,
+.tool-path,
+.plugin-card > header > div {
+  overflow-wrap: anywhere;
+}
+
+.tool-waiting {
+  margin-right: auto;
+}
+
+.tool-request .notice-line {
+  margin: 0;
+}
+
+.tool-request .m-actions {
+  justify-content: flex-end;
+}
+
+/* ---------- The pages of tools: NosVibeBOT's header, and the tool's frame under it ---------- */
+
+/* A tool's page fills the stage: the header, then the frame (ToolFrames) to the bottom. */
+.stage:has(> .tool-frames:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tool-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--shell);
+}
+
+.tool-header > div {
+  margin-right: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tool-header p {
+  margin: 2px 0 0;
+}
+
+.tool-frames {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.tool-frames[hidden],
+.tool-frame[hidden] {
+  display: none;
+}
+
+.tool-frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.tool-frame iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--panel);
+}
+
+/* While the sidebar is dragged, the window keeps the mouse: let go over a frame, it would not know. */
+.app.resizing .tool-frame iframe {
+  pointer-events: none;
+}
+
+.tool-toasts {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  display: grid;
+  gap: 8px;
+  max-width: min(420px, calc(100vw - 40px));
+}
+
+.tool-toasts .notice-line {
+  margin: 0;
+  background-color: var(--card);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+  overflow-wrap: anywhere;
+}

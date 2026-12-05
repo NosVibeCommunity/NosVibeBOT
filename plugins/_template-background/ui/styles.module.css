@@ -1,0 +1,18 @@
+/* The plugin's own layout. Colours and sizes are the variables of @nosvibebot/ui (tokens.css). */
+.panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.panel label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+}
+
+.panel input {
+  width: 72px;
+}

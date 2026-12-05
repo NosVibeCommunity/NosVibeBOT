@@ -1,0 +1,5 @@
+name = "Template: page"
+description = "A page that lists the characters in the game, as they change."
+authors = ["@you"]
+# category = "utility"     # where it stands in the sidebar: combat, farming, utility or developer
+# default_enabled = true   # whether it is on until the player turns it off

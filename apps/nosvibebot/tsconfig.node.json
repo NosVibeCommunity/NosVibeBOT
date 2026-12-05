@@ -1,0 +1,9 @@
+{
+  // What runs in Node, not in the window: the configuration of Vite.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts"]
+}

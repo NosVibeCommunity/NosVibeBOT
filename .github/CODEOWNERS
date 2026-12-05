@@ -1,0 +1,12 @@
+# Who is asked to review what. The last line that matches a path wins.
+* @Velosand
+
+# What keeps players safe (docs/SECURITY_MODEL.md): changed only with the owner's review.
+/apps/nosvibebot/src-tauri/capabilities/ @Velosand
+/apps/nosvibebot/src-tauri/build.rs @Velosand
+/apps/nosvibebot/src-tauri/tauri.conf.json @Velosand
+/crates/tool-api/ @Velosand
+/crates/runtime/src/tools/ @Velosand
+/crates/clients/ @Velosand
+/crates/macros/src/sandbox.rs @Velosand
+/plugins/ @Velosand

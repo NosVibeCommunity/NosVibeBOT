@@ -1,0 +1,5 @@
+name = "Template: tab"
+description = "A tab of every character's page that greets the character."
+authors = ["@you"]
+# category = "utility"     # where it stands in the sidebar: combat, farming, utility or developer
+# default_enabled = true   # whether it is on until the player turns it off

@@ -1,0 +1,17 @@
+[package]
+name = "nosvibebot-tool-api"
+description = "The tool API of NosVibeBOT, as it goes over the wire: calls, responses, events and errors."
+version.workspace = true
+edition = "2024"
+license = "MIT"
+
+[features]
+# A client for tools written in Rust (`nosvibebot_tool_api::client`), on tokio.
+client = ["dep:futures-util", "dep:tokio", "dep:tokio-tungstenite"]
+
+[dependencies]
+futures-util = { version = "0.3.34", optional = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1.54.1", optional = true, features = ["net", "rt", "sync"] }
+tokio-tungstenite = { version = "0.30.0", optional = true }

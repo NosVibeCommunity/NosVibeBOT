@@ -1,0 +1,25 @@
+name: Idea
+description: Something NosVibeBOT could do.
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What do you want to do that you cannot do now?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How could it work?
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where would it live?
+      description: Something a player can turn off is usually a plugin; something another program does is a tool.
+      options:
+        - I do not know
+        - The app itself
+        - A plugin
+        - A macro step
+        - The tool API

@@ -1,0 +1,33 @@
+{
+  "name": "nosvibebot",
+  "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n ui,app -c magenta,blue \"pnpm dev:ui\" \"pnpm dev:app\"",
+    "dev:ui": "pnpm --filter @nosvibebot/app dev",
+    "dev:app": "cargo run -p nosvibebot",
+    "build": "pnpm --filter @nosvibebot/app build && cargo build --release -p nosvibebot --features custom-protocol",
+    "typecheck": "pnpm --filter @nosvibebot/app typecheck && pnpm --filter @nosvibebot/example-damage-meter typecheck",
+    "test:ui": "pnpm --filter @nosvibebot/app test",
+    "test:tools": "pnpm --filter @nosvibebot/example-damage-meter test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "gen:types": "node scripts/gen-types.mjs",
+    "gen:types:check": "node scripts/gen-types.mjs --check",
+    "check:client": "cmake -S apps/dll -B target/layout-check -A Win32 && cmake --build target/layout-check --config Release --target nosvibebot_layout_check && node scripts/run.mjs target/layout-check/Release/nosvibebot_layout_check.exe"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.0.7",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "typescript-eslint": "^8.74.0"
+  }
+}

@@ -1,0 +1,113 @@
+//! What the shell asks of Windows itself: whether it runs elevated, a console, a message box.
+
+use anyhow::{Context, Result, bail};
+use windows::{
+    Win32::{
+        Foundation::{CloseHandle, HANDLE},
+        Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation},
+        System::Threading::{GetCurrentProcess, OpenProcessToken},
+        UI::{
+            Shell::ShellExecuteW,
+            WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW, SW_SHOWNORMAL},
+        },
+    },
+    core::{HSTRING, w},
+};
+
+/// Gives this process a console, if it has none: the one it was started from, or else one
+/// of its own. A release build is a window program, which Windows gives no console; one
+/// that runs without its window has nowhere else to say anything.
+pub fn ensure_console() {
+    use windows::Win32::System::Console::{ATTACH_PARENT_PROCESS, AllocConsole, AttachConsole, GetConsoleWindow};
+    // SAFETY: these take no pointers; failing leaves the process as it was.
+    unsafe {
+        if GetConsoleWindow().is_invalid() && AttachConsole(ATTACH_PARENT_PROCESS).is_err() {
+            let _ = AllocConsole();
+        }
+    }
+}
+
+/// Tells the player what went wrong, in a box of Windows: for when there is no window of
+/// NosVibeBOT to say it in. Returns once the box is closed.
+pub fn alert(text: &str) {
+    // SAFETY: the strings live until the call returns.
+    unsafe {
+        MessageBoxW(None, &HSTRING::from(text), w!("NosVibeBOT"), MB_OK | MB_ICONERROR);
+    }
+}
+
+/// Whether this process runs as administrator.
+pub fn is_elevated() -> bool {
+    let mut token = HANDLE::default();
+    // SAFETY: the pseudo handle of this process is always valid, and `token` is a valid
+    // place for the handle Windows answers with.
+    if unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) }.is_err() {
+        return false;
+    }
+    let mut elevation = TOKEN_ELEVATION::default();
+    let mut size = 0;
+    // SAFETY: `elevation` is as large as the size given, and `size` a valid place for the answer.
+    let read = unsafe {
+        GetTokenInformation(token, TokenElevation, Some((&raw mut elevation).cast()), size_of::<TOKEN_ELEVATION>() as u32, &mut size)
+    };
+    // SAFETY: the handle was opened above and is closed once, here.
+    unsafe {
+        let _ = CloseHandle(token);
+    }
+    read.is_ok() && elevation.TokenIsElevated != 0
+}
+
+/// Starts this program again as administrator, with the same arguments: Windows asks the
+/// player (UAC), as it would for a program whose manifest required it. The window's
+/// toolkit brings a manifest of its own, so NosVibeBOT's cannot say it.
+pub fn relaunch_elevated() -> Result<()> {
+    let exe = std::env::current_exe().context("cannot tell where NosVibeBOT is")?;
+    let args: Vec<String> = std::env::args().skip(1).map(|arg| quote(&arg)).collect();
+    let (exe, args) = (HSTRING::from(exe.as_os_str()), HSTRING::from(args.join(" ")));
+    // SAFETY: the strings live until the call returns.
+    let started = unsafe { ShellExecuteW(None, w!("runas"), &exe, &args, None, SW_SHOWNORMAL) };
+    // Anything above 32 is success; that is how this function has answered since Windows 3.
+    if started.0 as usize <= 32 {
+        bail!("NosVibeBOT needs to run as administrator to connect to the game, and Windows did not allow it");
+    }
+    Ok(())
+}
+
+/// An argument as the command line of a Windows program carries it.
+fn quote(arg: &str) -> String {
+    if !arg.is_empty() && !arg.contains([' ', '\t', '"']) {
+        return arg.to_owned();
+    }
+    let mut quoted = String::from('"');
+    let mut backslashes = 0;
+    for c in arg.chars() {
+        match c {
+            '\\' => backslashes += 1,
+            '"' => {
+                // Backslashes before a quote count double, and the quote needs one of its own.
+                quoted.extend(std::iter::repeat_n('\\', backslashes + 1));
+                backslashes = 0;
+            }
+            _ => backslashes = 0,
+        }
+        quoted.push(c);
+    }
+    // So do those before the quote that closes the argument.
+    quoted.extend(std::iter::repeat_n('\\', backslashes));
+    quoted.push('"');
+    quoted
+}
+
+#[cfg(test)]
+mod tests {
+    use super::quote;
+
+    #[test]
+    fn arguments_survive_the_command_line() {
+        assert_eq!(quote("--headless"), "--headless");
+        assert_eq!(quote(""), "\"\"");
+        assert_eq!(quote(r"C:\Program Files\x.dll"), r#""C:\Program Files\x.dll""#);
+        assert_eq!(quote(r"C:\dir with space\"), r#""C:\dir with space\\""#);
+        assert_eq!(quote(r#"say "hi""#), r#""say \"hi\"""#);
+    }
+}

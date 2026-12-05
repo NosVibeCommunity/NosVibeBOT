@@ -1,0 +1,270 @@
+/* The meter takes the height the page has left; the table scrolls inside it. */
+.page {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.client {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.client select {
+  min-width: 220px;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.state::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.state[data-on] {
+  color: var(--go);
+}
+
+.state[data-on]::before {
+  animation: pulse 1.6s var(--ease) infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state[data-on]::before {
+    animation: none;
+  }
+}
+
+/* Time, damage, DPS, characters. */
+.summary {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.summary div {
+  padding: 10px 14px;
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+}
+
+.summary dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.summary dd {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.frame {
+  flex: 1;
+  min-height: 200px;
+  overflow: auto;
+  background: var(--shell);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.table thead th[data-text] {
+  text-align: left;
+}
+
+.table thead button {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: inherit;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* A number's heading ends where its numbers end: its arrow stands before it. */
+.table thead th:not([data-text]) button {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+
+.table thead button:hover,
+.table thead th[aria-sort] button {
+  color: var(--text);
+}
+
+.table thead button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+/* Where the column sorts: an arrow while it does, room for one while it does not. */
+.arrow {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-bottom: 5px solid currentColor;
+  opacity: 0;
+}
+
+.arrow[data-active] {
+  opacity: 1;
+}
+
+.arrow[data-down] {
+  transform: rotate(180deg);
+}
+
+.table td,
+.table tbody th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: right;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.table tbody tr:hover {
+  background: var(--card);
+}
+
+.table tbody tr[data-self] {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+.table td[data-bad] {
+  color: var(--bad);
+}
+
+.rank {
+  width: 1%;
+  color: var(--faint) !important;
+  text-align: center !important;
+}
+
+.name {
+  text-align: left !important;
+  font-weight: 500;
+}
+
+.name i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--tint);
+  vertical-align: 1px;
+}
+
+/* The portrait the game shows for the character, on a ring of its class colour. */
+.portrait {
+  width: 26px;
+  height: 26px;
+  margin: -4px 10px -4px 0;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+  background: var(--card);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tint) 70%, transparent);
+}
+
+.name em {
+  margin-left: 8px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+/* The damage, over a bar as long as its part of the most anyone dealt. */
+.damage {
+  position: relative;
+  min-width: 220px;
+}
+
+.fill {
+  position: absolute;
+  inset: 6px auto 6px 0;
+  width: calc(var(--fill) * 100%);
+  background: color-mix(in srgb, var(--tint) 22%, transparent);
+  border-right: 2px solid color-mix(in srgb, var(--tint) 70%, transparent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  transition: width var(--t-med) var(--ease);
+}
+
+.damage b,
+.damage small {
+  position: relative;
+}
+
+.damage b {
+  font-weight: 600;
+}
+
+.damage small {
+  margin-left: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
