@@ -1,13 +1,15 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
+import { commands } from '../bridge/commands.ts'
 import { LibraryContext, useLibraryStore } from '../features/configs/library.ts'
 import { macrosOf } from '../features/macros/Macros.tsx'
 import { useCharacters } from '../features/party/useClients.ts'
 import { usePlugins } from '../plugins/usePlugins.ts'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { ToolFrames, type ToolSaid } from '../tools/ToolFrames.tsx'
 import { ToolRequests } from '../tools/ToolRequests.tsx'
 import { useTools } from '../tools/useTools.ts'
 import { useRoute } from '../shared/router.ts'
+import { Welcome } from '../features/welcome/Welcome.tsx'
 import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { PAGES, type PageContext, pageOf } from './registry.tsx'
 import { Shell } from './Shell.tsx'
@@ -38,9 +40,16 @@ function Window() {
   // Followed for as long as the window is there: a tool can only ask while somebody may answer.
   const tools = useTools()
   const [said, setSaid] = useState<Record<string, ToolSaid>>({})
+  // Whether the player is welcomed first: decided once, by whether a channel was chosen. The
+  // welcome sets one before it is done (and may restart NosVibeBOT into another version).
+  const settings = useQuery({ queryKey: ['settings'], queryFn: commands.settings, staleTime: 0 }).data
+  const [welcome, setWelcome] = useState<'ask' | 'done'>()
+  if (settings && welcome === undefined) setWelcome(settings.updateChannel ? 'done' : 'ask')
+  const welcomed = useCallback(() => setWelcome('done'), [])
 
   // Until NosVibeBOT has told which clients and plugins there are, every page would say there are none.
-  if (!characters || !plugins) return null
+  if (!characters || !plugins || !settings || welcome === undefined) return null
+  if (welcome === 'ask') return <Welcome settings={settings} onDone={welcomed} />
 
   const page = pageOf(route)
   const context: PageContext = {

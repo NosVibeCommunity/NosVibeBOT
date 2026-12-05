@@ -4,12 +4,12 @@ use std::{collections::BTreeMap, path::PathBuf};
 
 use anyhow::Context;
 use nosvibebot_runtime::{
-    config,
-    views::{DiscordView, SettingsView},
+    config::{self, UpdateChannel},
+    views::{DiscordView, SettingsView, UpdatesView},
 };
 use serde::Serialize;
 
-use super::{Answer, Shared, said};
+use super::{Answer, Shared, on_tokio, said};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -83,4 +83,29 @@ pub fn shuffle_names(runtime: Shared<'_>) -> Answer<SettingsView> {
 #[tauri::command]
 pub fn choose_names(runtime: Shared<'_>, chosen: BTreeMap<u32, String>) -> Answer<SettingsView> {
     runtime.choose_names(chosen)
+}
+
+/// Sets the channel NosVibeBOT updates from, and looks there for a newer version at once
+/// (the `updates` topic tells how that goes).
+#[tauri::command]
+pub fn set_update_channel(runtime: Shared<'_>, channel: UpdateChannel) -> Answer<SettingsView> {
+    on_tokio(|| runtime.set_update_channel(channel))
+}
+
+/// Looks for a newer version of NosVibeBOT now, and downloads it. Answers at once, with how
+/// things stand: the `updates` topic tells the rest.
+#[tauri::command]
+pub async fn check_for_updates(runtime: Shared<'_>) -> Answer<UpdatesView> {
+    let checked = runtime.inner().clone();
+    tokio::spawn(async move { checked.check_for_updates().await });
+    Ok(runtime.updates())
+}
+
+/// Installs the update that is downloaded: NosVibeBOT exits, and Velopack starts it again
+/// in the new version.
+#[tauri::command]
+pub fn apply_update(runtime: Shared<'_>, app: tauri::AppHandle) -> Answer<()> {
+    on_tokio(|| runtime.apply_update())?;
+    app.exit(0);
+    Ok(())
 }

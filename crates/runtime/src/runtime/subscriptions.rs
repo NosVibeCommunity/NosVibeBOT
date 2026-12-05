@@ -213,6 +213,7 @@ impl Runtime {
             Topic::Library => Some(Update::Library),
             Topic::Plugins => Some(Update::Plugins { plugins: self.plugins() }),
             Topic::Tools => Some(self.tools_update()),
+            Topic::Updates => Some(Update::Updates { updates: self.updates() }),
             Topic::Packets { .. } | Topic::Plugin { .. } => None,
         }
     }
@@ -224,7 +225,8 @@ fn fits(topic: &Topic, event: &Event) -> bool {
         (Topic::Clients, Update::Clients { .. })
         | (Topic::Library, Update::Library)
         | (Topic::Plugins, Update::Plugins { .. })
-        | (Topic::Tools, Update::Tools { .. }) => {
+        | (Topic::Tools, Update::Tools { .. })
+        | (Topic::Updates, Update::Updates { .. }) => {
             return true;
         }
         (Topic::Plugin { id, .. }, Update::Plugin { plugin, .. }) => id == plugin,

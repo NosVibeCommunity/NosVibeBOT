@@ -3,6 +3,12 @@
 TS_RS_EXPORT_DIR = { value = "apps/nosvibebot/src/generated", relative = true }
 TS_RS_LARGE_INT = "number"
 
+# The C runtime linked into the programs themselves (MSVC's static one): NosVibeBOT then
+# starts on a PC without the Visual C++ Redistributable. crates/clients/build.rs builds the
+# C++ code it links in with the same one.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
 # `cargo xtask <command>`: the chores of the repository (xtask/src/main.rs).
 [alias]
 xtask = "run --quiet -p xtask --"

@@ -14,9 +14,12 @@ what it does not, and what keeps the two apart. To report a hole in any of it, s
   its name, and read its chat.
 
 NosVibeBOT itself holds no password and no session of the game: it never sees the login.
-It listens on this machine only. It goes online for two things, both read-only and over HTTPS:
+It listens on this machine only. It goes online for three things, all read-only and over HTTPS:
 Gameforge's patchlist (`spark.gameforge.com`), to tell an official game client from a
-private server's, and the member counts of the Discord invite shown in the sidebar.
+private server's; the member counts of the Discord invite shown in the sidebar; and the
+GitHub releases of `NosVibeCommunity/NosVibeBOT`, for its updates (the feed of the player's
+channel, then the package it names, checked against the SHA-256 in the feed). Nothing about
+the player is sent with any of them.
 
 ## Who is trusted with what
 
@@ -121,4 +124,17 @@ What this is good for, and what not:
   independence from Tauri keeps possible.
 - **Plugins are not sandboxed.** Their review is the boundary.
 - **Layouts are trusted like code**, and so are only ever the player's own files.
+- **Updates are as trustworthy as the releases of the repository.** They are not
+  code-signed yet: whoever could publish a release of `NosVibeCommunity/NosVibeBOT` could
+  ship code to every player. Anybody with write access to the repository can publish one,
+  so only maintainers have it. The release workflow refuses anybody else, and any branch but
+  `main` or `dev`, but that guards against mistakes, not against a writer; the `release`
+  environment can require a maintainer's approval as well.
+- **The installed files are the player's to change.** NosVibeBOT is installed per user, in
+  `%LocalAppData%\NosVibeBOT`, and runs as administrator from there; so does Velopack's
+  `Update.exe` when NosVibeBOT installs an update. A program that runs as the player can
+  change those files, or the downloaded packages, and have its code run as administrator
+  the next time NosVibeBOT starts or updates. Installing for all users, under
+  `Program Files`, would close that, at the cost of an administrator for the setup and for
+  every update.
 - **Nothing here hides NosVibeBOT from the game or its publisher.** That is not a goal.

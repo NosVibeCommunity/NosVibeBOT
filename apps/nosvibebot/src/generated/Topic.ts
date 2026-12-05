@@ -4,4 +4,4 @@
  * What can be subscribed to. A subscription is sent how things are when it starts, then
  * every change, until it is ended.
  */
-export type Topic = { "topic": "clients" } | { "topic": "entities", clientId: string, } | { "topic": "packets", clientId: string, } | { "topic": "bot", clientId: string, } | { "topic": "macros", clientId: string, } | { "topic": "library" } | { "topic": "plugins" } | { "topic": "tools" } | { "topic": "plugin", id: string, clientId?: string, };
+export type Topic = { "topic": "clients" } | { "topic": "entities", clientId: string, } | { "topic": "packets", clientId: string, } | { "topic": "bot", clientId: string, } | { "topic": "macros", clientId: string, } | { "topic": "library" } | { "topic": "plugins" } | { "topic": "tools" } | { "topic": "updates" } | { "topic": "plugin", id: string, clientId?: string, };

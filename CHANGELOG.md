@@ -25,6 +25,10 @@ The first open version of NosVibeBOT.
   Another (a private server's) can still be injected, at the player's own risk.
 - **Privacy**: made-up names for every character, or names of the player's choosing.
 - A Discord button in the sidebar, with how many are online.
+- **Installer and updates**: `NosVibeBOT-Setup.exe` installs NosVibeBOT without asking for an
+  administrator, and NosVibeBOT updates itself from then on.
+- **Stable and Dev**: on its first start NosVibeBOT asks which releases to follow. Settings → General
+  changes it, with a warning before going back to an older version.
 
 ### Security
 

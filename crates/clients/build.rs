@@ -41,13 +41,16 @@ fn main() {
 
 /// Builds the DLL's reading code as a static library for this app's own architecture and
 /// links it in (see apps/dll/src/peek/peek.hpp). Always the Release configuration: Rust
-/// links the release C runtime in every profile, and the library must use the same one.
+/// links the release C runtime in every profile, and the library must use the same one:
+/// the static one when Rust links that (`crt-static`, .cargo/config.toml), else the DLL one.
 fn link_reader(dll_src: &Path, build_dir: &Path) {
     let arch = match env::var("CARGO_CFG_TARGET_ARCH").as_deref() {
         Ok("x86") => "Win32",
         _ => "x64",
     };
-    run(Command::new("cmake").arg("-S").arg(dll_src).arg("-B").arg(build_dir).args(["-A", arch, "-DNOSVIBEBOT_APP_CRT=ON"]));
+    let crt_static = env::var("CARGO_CFG_TARGET_FEATURE").is_ok_and(|features| features.split(',').any(|f| f == "crt-static"));
+    let crt = if crt_static { "-DNOSVIBEBOT_APP_CRT=OFF" } else { "-DNOSVIBEBOT_APP_CRT=ON" };
+    run(Command::new("cmake").arg("-S").arg(dll_src).arg("-B").arg(build_dir).args(["-A", arch, crt]));
     run(Command::new("cmake").arg("--build").arg(build_dir).args(["--config", "Release", "--target", "nosvibebot_reader"]));
 
     println!("cargo:rustc-link-search=native={}", build_dir.join("Release").display());

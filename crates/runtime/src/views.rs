@@ -11,6 +11,8 @@ use nosvibebot_game::{ClientInfo, Companion, Entity, EntityChanges, Skill, packe
 use nosvibebot_plugin_api::Manifest;
 use serde::{Deserialize, Serialize};
 
+use crate::config::UpdateChannel;
+
 /// What can be subscribed to. A subscription is sent how things are when it starts, then
 /// every change, until it is ended.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -40,6 +42,8 @@ pub enum Topic {
     /// The tools of the tool API: those the player allowed, and those that ask to be.
     /// A tool can only ask while somebody is subscribed: there is nobody to answer otherwise.
     Tools,
+    /// The updates of NosVibeBOT: whether there is a newer version, and how far it got.
+    Updates,
     /// What a plugin tells its UI: about a client, or (without one) about nothing in
     /// particular. The plugin knows whether somebody is subscribed.
     #[serde(rename_all = "camelCase")]
@@ -55,7 +59,7 @@ impl Topic {
     /// The client it is about, if it is about one.
     pub fn client(&self) -> Option<&str> {
         match self {
-            Self::Clients | Self::Library | Self::Plugins | Self::Tools => None,
+            Self::Clients | Self::Library | Self::Plugins | Self::Tools | Self::Updates => None,
             Self::Entities { client_id } | Self::Packets { client_id } | Self::Bot { client_id } | Self::Macros { client_id } => {
                 Some(client_id)
             }
@@ -109,6 +113,9 @@ pub enum Update {
     Tools {
         tools: Vec<ToolView>,
         requests: Vec<ToolRequest>,
+    },
+    Updates {
+        updates: UpdatesView,
     },
     /// Something a plugin tells its UI; what it is, is between the two of them.
     Plugin {
@@ -320,4 +327,49 @@ pub struct SettingsView {
     /// The names the player chose for characters, by character id.
     #[serde(default)]
     pub chosen_names: std::collections::BTreeMap<u32, String>,
+    /// Which releases NosVibeBOT updates itself to; absent until the player has chosen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub update_channel: Option<UpdateChannel>,
+}
+
+/// What NosVibeBOT knows of its updates (`Topic::Updates`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub struct UpdatesView {
+    /// The version that runs.
+    pub version: String,
+    /// The channel updates come from; absent until the player has chosen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub channel: Option<UpdateChannel>,
+    /// Whether this NosVibeBOT was installed by its setup, and so can update itself. A build
+    /// of the repository (`cargo run`, `pnpm build`) cannot.
+    pub installed: bool,
+    pub state: UpdateState,
+    /// The version that ran before this one, if NosVibeBOT was updated since it last ran:
+    /// the DLL in game clients injected before is still the older one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub updated_from: Option<String>,
+}
+
+/// Where the updater is.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(tag = "state", rename_all = "camelCase")]
+pub enum UpdateState {
+    /// Nothing to do: no newer version, or not asked yet.
+    Idle,
+    /// Asking the releases of the channel for a newer version.
+    Checking,
+    /// Downloading `version`, `percent` of it so far.
+    Downloading { version: String, percent: u8 },
+    /// `version` is downloaded and is installed by a restart: the next start of NosVibeBOT,
+    /// or `apply_update` now. A `downgrade` (an older version, after a change of channel) is
+    /// only installed by `apply_update`.
+    Ready { version: String, downgrade: bool },
+    /// The last check or download failed, and why. The next check tries again.
+    Failed { reason: String },
 }

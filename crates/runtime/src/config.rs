@@ -36,6 +36,38 @@ pub struct Settings {
     /// The names the characters are shown under in place of their real ones.
     #[serde(skip_serializing_if = "NameSettings::is_default")]
     pub names: NameSettings,
+    /// Which releases of NosVibeBOT this one updates itself to. Absent until the player has
+    /// chosen: the window asks on its first start.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub update_channel: Option<UpdateChannel>,
+    /// The version of NosVibeBOT that last ran with these settings. Another one than this is
+    /// an update (or a change of channel) since then.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub last_version: Option<String>,
+}
+
+/// Which releases of NosVibeBOT are installed as updates.
+///
+/// Settings are kept readable by every version: a field is only ever added, with a
+/// default, and never changed or taken away (a change of channel can install an older one).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
+#[serde(rename_all = "camelCase")]
+pub enum UpdateChannel {
+    /// Tested releases, made from `main`.
+    Stable,
+    /// Pre-releases of the next stable one, made from `dev` as its features are.
+    Dev,
+}
+
+impl UpdateChannel {
+    /// The name of the channel, as Velopack's packages and feeds have it (`releases.<name>.json`).
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Stable => "stable",
+            Self::Dev => "dev",
+        }
+    }
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]

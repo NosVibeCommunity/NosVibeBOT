@@ -507,8 +507,8 @@ mod tests {
 
     #[test]
     fn the_welcome_names_both_versions() {
-        let welcome = serde_json::to_value(Welcome::new("0.2.0")).unwrap();
-        assert_eq!(welcome, json!({ "type": "welcome", "app": "0.2.0", "api": API_VERSION }));
+        let welcome = serde_json::to_value(Welcome::new("0.1.0")).unwrap();
+        assert_eq!(welcome, json!({ "type": "welcome", "app": "0.1.0", "api": API_VERSION }));
     }
 
     #[test]
