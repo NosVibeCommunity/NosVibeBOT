@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { commands } from '../../bridge/commands.ts'
 import { Icon, type IconName, Switch } from '@nosvibebot/ui'
 import { useAbout } from '../../shared/about.ts'
+import { useLibrary } from '../configs/library.ts'
 import { forgetImages } from '../../shared/gameImage.ts'
 import { hrefOf } from '../../shared/router.ts'
 import type { SettingsView, UpdateChannel, UpdateState } from '../../protocol.ts'
@@ -113,6 +114,7 @@ function Row({ title, children, control, wide }: { title: string; children: Reac
 /** Which releases NosVibeBOT updates itself to, and where its updater is. */
 function Updates() {
   const updates = useUpdates()
+  const library = useLibrary()
   const { settings, error, change } = useSettings()
   const [confirming, setConfirming] = useState(false)
   const [failure, setFailure] = useState<string>()
@@ -138,7 +140,18 @@ function Updates() {
         title={updates ? `NosVibeBOT ${updates.version}` : 'NosVibeBOT'}
         control={
           state?.state === 'ready' ? (
-            <button type="button" className="btn btn-go" onClick={() => act(commands.applyUpdate())}>
+            <button
+              type="button"
+              className="btn btn-go"
+              onClick={() =>
+                act(
+                  library
+                    .flush()
+                    .catch(() => undefined)
+                    .then(() => commands.applyUpdate()),
+                )
+              }
+            >
               {state.downgrade ? 'Restart to switch' : 'Restart to update'}
             </button>
           ) : (

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Icon } from '@nosvibebot/ui'
 import { commands } from '../bridge/commands.ts'
+import { useLibrary } from '../features/configs/library.ts'
 import { useUpdates } from '../shared/updates.ts'
 
 /**
@@ -9,6 +10,7 @@ import { useUpdates } from '../shared/updates.ts'
  */
 export function UpdateBanner() {
   const updates = useUpdates()
+  const library = useLibrary()
   const [dismissed, setDismissed] = useState(false)
   const [failure, setFailure] = useState<string>()
   const state = updates?.state
@@ -29,7 +31,12 @@ export function UpdateBanner() {
           title={state.downgrade ? 'Restart to switch' : 'Restart to update'}
           onClick={() => {
             setFailure(undefined)
-            commands.applyUpdate().catch((e: Error) => setFailure(e.message))
+            // The restart ends NosVibeBOT at once: edits still waiting to be saved go first.
+            library
+              .flush()
+              .catch(() => undefined)
+              .then(() => commands.applyUpdate())
+              .catch((e: Error) => setFailure(e.message))
           }}
         >
           <Icon name="play" />

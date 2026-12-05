@@ -5,9 +5,10 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 # Static CRT: the DLL must not depend on a redistributable inside the target process.
-# The NosVibeBOT app builds nosvibebot_reader with NOSVIBEBOT_APP_CRT instead: a library linked
-# into a Rust program must use the C runtime Rust uses, the release DLL one.
-option(NOSVIBEBOT_APP_CRT "Use the C runtime of the NosVibeBOT app (for nosvibebot_reader)" OFF)
+# A library linked into a Rust program must use the C runtime Rust uses: the NosVibeBOT app
+# links the static one too (.cargo/config.toml), and builds nosvibebot_reader with
+# NOSVIBEBOT_APP_CRT only when it links the DLL one instead (crates/clients/build.rs).
+option(NOSVIBEBOT_APP_CRT "Use the DLL C runtime, as a Rust program without crt-static does (for nosvibebot_reader)" OFF)
 if(NOSVIBEBOT_APP_CRT)
     set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
 else()
