@@ -299,7 +299,9 @@ mod tests {
             dropped: 0,
         };
         fake.pass_packets("c", batch);
-        until(|| !fake.emitted().is_empty()).await;
+        // The meter tells the page as soon as it is on, before it has counted anything: what
+        // is waited for is a snapshot with both of them in it.
+        until(|| fake.emitted().iter().any(|(_, shown)| shown["rows"].as_array().is_some_and(|rows| rows.len() == 2))).await;
 
         let shown = ask(&meter, &host, "meter", Value::Null).await;
         assert_eq!(shown["on"], true);
