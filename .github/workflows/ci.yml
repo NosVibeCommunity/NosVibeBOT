@@ -56,7 +56,7 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install the Rust toolchain of rust-toolchain.toml
         run: rustup show active-toolchain || rustup toolchain install
-      - uses: lukka/get-cmake@v4
+      - uses: lukka/get-cmake@v4.5.1
       # ~/.cargo and target/, the CMake builds of the DLL (in target/*/build) included.
       - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-node@v7

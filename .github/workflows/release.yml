@@ -125,7 +125,7 @@ jobs:
 
       - name: Install the Rust toolchain of rust-toolchain.toml
         run: rustup show active-toolchain || rustup toolchain install
-      - uses: lukka/get-cmake@v4
+      - uses: lukka/get-cmake@v4.5.1
       - uses: Swatinem/rust-cache@v2
         with:
           # Release builds only; not mixed with the cache of the checks.
