@@ -1,0 +1,33 @@
+# Pull requests go to `dev`. `main` only takes `dev` when it is ready to be a stable release
+# (CONTRIBUTING.md, "Branches"), so a pull request opened against `main` from any other
+# branch is moved to `dev`, with a comment that says why.
+#
+# `pull_request_target` runs this file as it is on `main`, with a token that may edit the
+# pull request, also for one from a fork. That is safe only because nothing of the pull
+# request is checked out or run: its branch names are read as data, from the environment.
+name: Pull requests go to dev
+
+on:
+  pull_request_target:
+    types: [opened, reopened, edited]
+    branches: [main]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  retarget:
+    # Not `dev` itself (of this repository): that is how a stable release is made.
+    if: github.event.pull_request.head.ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Move the pull request to dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.label }}
+        run: |
+          gh pr edit "$NUMBER" --base dev
+          gh pr comment "$NUMBER" --body "Thanks for the pull request! Changes go to \`dev\` first: \`main\` only takes \`dev\` when it is ready to be a stable release. This pull request now targets \`dev\`; nothing else about it changed. (See CONTRIBUTING.md, \"Branches\".)"
+          echo "Moved #$NUMBER ($HEAD) from main to dev."
