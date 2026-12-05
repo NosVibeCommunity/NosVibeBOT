@@ -1,7 +1,7 @@
 # The checks of a change. They run on Blacksmith's runners, which the organization pays for:
-# so only for the pull requests of the maintainers named in the `if` of each job, never for anybody
-# else's (a fork's included). They also run when started by hand, and before every release
-# (release.yml calls this workflow). Pushes to main and dev start nothing.
+# so only for the pull requests of the maintainers named in the `if` of `changes`, never for
+# anybody else's (a fork's included). They also run when started by hand, and before every
+# release (release.yml calls this workflow). Pushes to main and dev start nothing.
 name: CI
 
 on:
@@ -21,11 +21,70 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # Which checks a pull request needs: a job whose files it does not touch is skipped (a
+  # skipped job counts as passed). Anything not listed as safe to skip runs the job, and
+  # everything runs when started by hand or before a release. On GitHub's own runner, which
+  # costs nothing for a public repository.
+  changes:
+    # The maintainers whose pull requests are checked, by GitHub login. The jobs below need
+    # this one, so they are skipped with it.
+    if: github.event_name != 'pull_request' || contains(fromJSON('["Velosand"]'), github.event.pull_request.user.login)
+    runs-on: ubuntu-latest
+    outputs:
+      node: ${{ steps.which.outputs.node }}
+      rust: ${{ steps.which.outputs.rust }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          # The merge of the pull request and the base it is merged into.
+          fetch-depth: 2
+      - id: which
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            echo "node=true" >> "$GITHUB_OUTPUT"
+            echo "rust=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Both paths of a renamed file count.
+          files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          echo "$files"
+          # Files that cannot change what checks-node does: Rust, C++, and Markdown (Prettier
+          # leaves it alone). The UI of a plugin (plugins/<id>/ui) is the UI's.
+          node_skip=(
+            '.*\.(rs|md)'
+            '(crates|xtask|\.cargo|apps/dll|apps/nosvibebot/src-tauri)/.*'
+            'plugins/[^/]+/(?!ui/).*'
+            'Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|rustfmt\.toml'
+          )
+          # Files that cannot change what checks-rust does: the UI and its packages (not the
+          # types made from the Rust ones), Markdown that no Rust test reads, and the other
+          # workflows.
+          rust_skip=(
+            'apps/nosvibebot/src/(?!generated/).*'
+            'apps/nosvibebot/[^/]+'
+            '(packages|examples|assets)/.*'
+            '(?!docs/TOOL_API\.md$).*\.md'
+            'scripts/release-version(\.test)?\.mjs'
+            '\.github/(?!workflows/ci\.yml$).*'
+            'LICENSE|NOTICE|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|eslint\.config\.mjs|tsconfig\.base\.json'
+            '\.prettierrc\.json|\.prettierignore|\.editorconfig|\.git-blame-ignore-revs'
+          )
+          # A job is needed if any file is outside its list.
+          needed() {
+            local IFS='|'
+            if printf '%s\n' "$files" | grep -qvxP "($*)"; then echo true; else echo false; fi
+          }
+          echo "node=$(needed "${node_skip[@]}")" | tee -a "$GITHUB_OUTPUT"
+          echo "rust=$(needed "${rust_skip[@]}")" | tee -a "$GITHUB_OUTPUT"
+
   # The UI, the TypeScript packages, and how all of it is written: nothing here compiles
   # Rust, so it runs on Linux, which costs half as much as Windows.
   checks-node:
-    # The maintainers whose pull requests are checked, by GitHub login. The same list in both jobs.
-    if: github.event_name != 'pull_request' || contains(fromJSON('["Velosand"]'), github.event.pull_request.user.login)
+    needs: changes
+    if: needs.changes.outputs.node == 'true'
     runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - uses: actions/checkout@v7
@@ -49,9 +108,13 @@ jobs:
 
   # The Rust workspace is Windows only, and builds the 32-bit DLL with CMake and MSVC.
   checks-rust:
-    # The maintainers whose pull requests are checked, by GitHub login. The same list in both jobs.
-    if: github.event_name != 'pull_request' || contains(fromJSON('["Velosand"]'), github.event.pull_request.user.login)
-    runs-on: blacksmith-8vcpu-windows-2025
+    needs: changes
+    if: needs.changes.outputs.rust == 'true'
+    runs-on: blacksmith-4vcpu-windows-2025
+    env:
+      # No debug info: nothing here is debugged, and without it the cache is smaller (faster to
+      # restore and save) and the test programs link faster. A failing test still says where.
+      CARGO_PROFILE_DEV_DEBUG: '0'
     steps:
       - uses: actions/checkout@v7
       - name: Install the Rust toolchain of rust-toolchain.toml

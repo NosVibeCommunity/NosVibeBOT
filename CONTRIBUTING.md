@@ -55,7 +55,8 @@ Merging into either releases nothing: the maintainers make releases by hand.
 ## Check it
 
 CI (`.github/workflows/ci.yml`, on [Blacksmith](https://blacksmith.sh) runners) runs these
-on the pull requests of the maintainers, and before every release. Run them yourself before
+on the pull requests of the maintainers (skipping the Rust or the Node checks when a change
+touches none of their files), and before every release. Run them yourself before
 a pull request; all of them pass:
 
 ```sh
