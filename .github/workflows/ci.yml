@@ -51,22 +51,23 @@ jobs:
           # Both paths of a renamed file count.
           files=$(git diff --name-only --no-renames HEAD^1 HEAD)
           echo "$files"
-          # Files that cannot change what checks-node does: Rust, C++, and Markdown (Prettier
-          # leaves it alone). The UI of a plugin (plugins/<id>/ui) is the UI's.
+          # Files that cannot change what checks-node does: Rust, TOML, Markdown (Prettier leaves
+          # it alone), and the folders Prettier and ESLint both ignore. Anything else in a plugin
+          # or in xtask is linted or formatted, so it runs the checks.
           node_skip=(
-            '.*\.(rs|md)'
-            '(crates|xtask|\.cargo|apps/dll|apps/nosvibebot/src-tauri)/.*'
-            'plugins/[^/]+/(?!ui/).*'
-            'Cargo\.toml|Cargo\.lock|rust-toolchain\.toml|rustfmt\.toml'
+            '.*\.(rs|md|toml)'
+            'Cargo\.lock'
+            '(crates|apps/dll|apps/nosvibebot/src-tauri)/.*'
           )
           # Files that cannot change what checks-rust does: the UI and its packages (not the
-          # types made from the Rust ones), Markdown that no Rust test reads, and the other
+          # types made from the Rust ones, whose folder must hold nothing else), Markdown that no
+          # Rust test reads, and the other
           # workflows.
           rust_skip=(
             'apps/nosvibebot/src/(?!generated/).*'
             'apps/nosvibebot/[^/]+'
             '(packages|examples|assets)/.*'
-            '(?!docs/TOOL_API\.md$).*\.md'
+            '(?!docs/TOOL_API\.md$|apps/nosvibebot/src/generated/).*\.md'
             'scripts/release-version(\.test)?\.mjs'
             '\.github/(?!workflows/ci\.yml$).*'
             'LICENSE|NOTICE|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|eslint\.config\.mjs|tsconfig\.base\.json'
