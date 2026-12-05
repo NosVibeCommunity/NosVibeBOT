@@ -4,7 +4,7 @@ members = ["apps/nosvibebot/src-tauri", "crates/bot", "crates/plugin-api", "crat
 
 [workspace.package]
 # The version of NosVibeBOT.
-version = "0.2.0"
+version = "0.1.0"
 # The licence of NosVibeBOT, which its plugins have too.
 license = "MIT"
 

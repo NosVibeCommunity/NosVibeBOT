@@ -24,6 +24,8 @@ import type {
   DiscordView,
   SettingsView,
   SkillsView,
+  UpdateChannel,
+  UpdatesView,
 } from '../protocol.ts'
 
 /** Calls a command of the app. A failure is an `Error` that says why, in words for the player. */
@@ -163,4 +165,12 @@ export const commands = {
   shuffleNames: () => ask<SettingsView>('shuffle_names'),
   /** The names chosen for characters, by character id; an empty one is no choice. */
   chooseNames: (chosen: Record<number, string>) => ask<SettingsView>('choose_names', { chosen }),
+
+  // ---- updates ------------------------------------------------------------------------------------------
+  /** Sets the channel NosVibeBOT updates from, and looks there at once; the `updates` topic tells how it goes. */
+  setUpdateChannel: (channel: UpdateChannel) => ask<SettingsView>('set_update_channel', { channel }),
+  /** Looks for a newer version now, and downloads it. Answers at once; the `updates` topic tells the rest. */
+  checkForUpdates: () => ask<UpdatesView>('check_for_updates'),
+  /** Installs the update that is downloaded: NosVibeBOT closes and starts again in the new version. */
+  applyUpdate: () => ask<void>('apply_update'),
 }

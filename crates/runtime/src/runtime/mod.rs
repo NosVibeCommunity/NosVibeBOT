@@ -13,6 +13,7 @@ mod names;
 mod official;
 mod plugins;
 mod subscriptions;
+mod updates;
 
 use std::{
     collections::HashMap,
@@ -43,6 +44,7 @@ use tokio::{
 use plugins::Plugins;
 use subscriptions::Interests;
 pub use subscriptions::{Interest, Subscription, Wanted};
+pub use updates::install_downloaded;
 
 use crate::{
     config::Settings,
@@ -96,6 +98,8 @@ pub struct Runtime {
     official: Mutex<Option<nosvibebot_clients::official::Official>>,
     /// How many are on NosVibeBOT's Discord server, as last asked.
     discord: Mutex<community::Counted>,
+    /// What the updater knows and does.
+    updates: updates::Updates,
     state: Mutex<State>,
 }
 
@@ -139,6 +143,7 @@ impl Runtime {
             settings: Mutex::new(Settings::load(&data)),
             official: Mutex::new(official::load(&data)),
             discord: Mutex::default(),
+            updates: updates::Updates::default(),
             plugins: Plugins::new(plugins, log),
             tools: ToolHub::default(),
             tool_book: ToolBook::open(&data),

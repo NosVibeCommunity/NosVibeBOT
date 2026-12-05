@@ -113,6 +113,9 @@ export type { Title } from './generated/Title.ts'
 export type { Topic } from './generated/Topic.ts'
 export type { Trigger } from './generated/Trigger.ts'
 export type { Update } from './generated/Update.ts'
+export type { UpdateChannel } from './generated/UpdateChannel.ts'
+export type { UpdateState } from './generated/UpdateState.ts'
+export type { UpdatesView } from './generated/UpdatesView.ts'
 
 /** The format configs are written in now: `FORMAT` of crates/configs/src/config.rs. */
 export const CONFIG_FORMAT = 1

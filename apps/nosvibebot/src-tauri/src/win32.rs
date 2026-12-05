@@ -3,9 +3,9 @@
 use anyhow::{Context, Result, bail};
 use windows::{
     Win32::{
-        Foundation::{CloseHandle, HANDLE},
+        Foundation::{CloseHandle, ERROR_ALREADY_EXISTS, GetLastError, HANDLE},
         Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation},
-        System::Threading::{GetCurrentProcess, OpenProcessToken},
+        System::Threading::{CreateMutexW, GetCurrentProcess, OpenProcessToken},
         UI::{
             Shell::ShellExecuteW,
             WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW, SW_SHOWNORMAL},
@@ -34,6 +34,16 @@ pub fn alert(text: &str) {
     unsafe {
         MessageBoxW(None, &HSTRING::from(text), w!("NosVibeBOT"), MB_OK | MB_ICONERROR);
     }
+}
+
+/// Whether no other NosVibeBOT runs in this session of Windows. The first one holds a mutex
+/// named for it from here until it exits; the others find it there.
+pub fn first_instance() -> bool {
+    // SAFETY: the name is a static string. The handle is never closed: the process holds
+    // the mutex for as long as it runs, and Windows lets go of it as the process ends.
+    let created = unsafe { CreateMutexW(None, false, w!(r"Local\NosVibeBOT.running")) };
+    // SAFETY: takes nothing; answers for the call just made.
+    created.is_ok() && unsafe { GetLastError() } != ERROR_ALREADY_EXISTS
 }
 
 /// Whether this process runs as administrator.

@@ -4,6 +4,7 @@ import { Icon } from '@nosvibebot/ui'
 import { hrefOf } from '../shared/router.ts'
 import logo from './brand/logo.png'
 import { DiscordButton } from './Discord.tsx'
+import { UpdateBanner } from './UpdateBanner.tsx'
 import { PAGES, type Page, type PageContext, groupsOf } from './registry.tsx'
 
 const SIDEBAR_KEY = 'nosvibebot.sidebar'
@@ -196,6 +197,7 @@ export function Shell({ page, context, children }: Props) {
         </nav>
 
         <div className="sidebar-foot">
+          <UpdateBanner />
           <DiscordButton />
           {about && <small className="sidebar-version">NosVibeBOT {about.version}</small>}
         </div>

@@ -96,6 +96,48 @@ UAC prompt (`apps/nosvibebot/src-tauri/src/win32.rs`). `cargo run` / `pnpm dev` 
 not elevated therefore opens NosVibeBOT in a console window of its own; start them from an
 **elevated terminal** to keep its output where you typed.
 
+## Updates
+
+Players install NosVibeBOT with `NosVibeBOT-Setup.exe`, and it updates itself. Both are
+[Velopack](https://velopack.io)'s: the `vpk` CLI packs a release (`.github/workflows/release.yml`),
+and the `velopack` crate in the app finds, downloads and installs the next one
+(`crates/runtime/src/runtime/updates.rs`). Tauri's bundler and updater are not used.
+
+- **Where it is installed.** Per user, in `%LocalAppData%\NosVibeBOT`, without asking for an
+  administrator: the setup does not need one, only NosVibeBOT itself when it starts. The
+  data folder (below) is elsewhere, and no update touches it.
+- **Channels.** The player follows **stable** (releases made from `main`, versions `X.Y.Z`)
+  or **dev** (made from `dev`, `X.Y.Z-dev.N`, pre-releases of the next stable version).
+  NosVibeBOT asks on its first start and keeps the answer as `updateChannel` in
+  `settings.json`; Settings → General changes it. Each channel has its own feed in the
+  GitHub releases, `releases.<channel>.json`, and dev releases are pre-releases there.
+  Stable is read from the newest stable release (`releases/latest/download`), dev from
+  GitHub's list of releases, which Velopack reads the newest ten of.
+- **Checking.** When NosVibeBOT starts, then every four hours, it asks the feed of its
+  channel for a newer version and downloads it in the background. A downloaded update is
+  installed when NosVibeBOT next starts, or at once when the player presses "Restart to
+  update". A build that Velopack did not install (`cargo run`, `pnpm build`) checks nothing,
+  and neither does one whose player has not chosen a channel yet (`--headless` never asks:
+  set `updateChannel` in `settings.json` for it).
+- **Changing channel** looks at the other feed at once, and deletes what was downloaded
+  from the old one (Velopack would install it at the next start otherwise). Only whole
+  packages come from the new channel: its delta packages patch versions that are not the
+  one installed. From dev to stable that can be an older version: the player is warned
+  first, and it is installed by the restart they ask for (Velopack deletes an older package
+  when NosVibeBOT next starts, so it is downloaded again if they wait). That is why settings and configs stay readable by older
+  versions: a field is only ever added, with a default, never changed or taken away. From
+  stable to dev it never is: right after a stable release the newest dev one is older, and
+  NosVibeBOT waits for a newer one.
+- **Elevation.** Velopack's setup and updater start NosVibeBOT to tell it about an install,
+  an update or an uninstall; `main()` answers them first, before it asks to be
+  administrator. An update downloaded before is installed by the first NosVibeBOT that
+  runs, once it is elevated, and only when no other NosVibeBOT runs (a named mutex says):
+  Velopack waits for it to exit, installs, and starts the new version; if that one is not
+  elevated, it asks to be, like any NosVibeBOT that starts.
+- **Game clients.** An update replaces the app, not the DLL inside game clients injected
+  before it. After an update the sidebar says so once: restart those game clients.
+
+A maintainer makes a release by hand, with `.github/workflows/release.yml`.
 
 ## The data folder
 
@@ -108,7 +150,7 @@ app opens it; `NOSVIBEBOT_DATA_DIR` names another):
 | `sets/<id>.yaml`                 | A set: one config per tab plus routes, to give a character in one go |
 | `characters/<character id>.yaml` | What a character plays (its loadout): configs by their ids  |
 | `layouts/<game version>.json`    | What NosVibeBOT needs to know about a version of the game ([LAYOUTS.md](LAYOUTS.md)) |
-| `settings.json`                  | Where the game's data files are, which plugins are off, the window, and the names chosen for characters |
+| `settings.json`                  | Where the game's data files are, which plugins are off, the window, the names chosen for characters, the update channel, and the version that last ran |
 | `official.json`                  | The SHA-1 of the official game client's files, from Gameforge's patchlist |
 | `tools.json`                     | The tools the player allowed: each program, its permissions, a hash of its token |
 | `plugins/<id>/`                  | What a plugin keeps: its settings, a file per character, a `data` folder |
@@ -259,6 +301,7 @@ a name for that character id.
 | `NOSVIBEBOT_DATA_DIR`   | nosvibebot       | the `NosVibeBOT` folder under `%APPDATA%` |
 | `NOSVIBEBOT_API_ADDR`   | nosvibebot       | `127.0.0.1:47800` (where the tool API listens; only an address of this machine is accepted) |
 | `NOSVIBEBOT_DLL_ARCH`   | nosvibebot build | `Win32` (`x64` for a 64-bit target process) |
+| `NOSVIBEBOT_UPDATE_FEED` | nosvibebot      | the GitHub releases; a folder made by `vpk pack`, to try an update from it |
 
 `NosVibeBOT --headless` runs without a window. A tool that was allowed before keeps working
 there; a new one has to be allowed in the window first.

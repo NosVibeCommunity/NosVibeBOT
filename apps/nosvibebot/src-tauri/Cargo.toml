@@ -32,6 +32,9 @@ tauri = { version = "2", features = ["tray-icon"] }
 tauri-plugin-single-instance = "2"
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "sync", "time"] }
 tracing = "0.1.44"
+# Answers Velopack's setup and updater as they start NosVibeBOT (main.rs). The same version
+# as in crates/runtime.
+velopack = "=1.3.39-g8d2844f"
 windows = { version = "0.62.2", features = [
     "Win32_Foundation",
     "Win32_Security",

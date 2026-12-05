@@ -1,0 +1,195 @@
+# Makes a release of NosVibeBOT, when a maintainer presses "Run workflow" (docs/ARCHITECTURE.md,
+# "Updates"). On `main` it is a stable release, on `dev` a dev one (a pre-release); merging
+# into either releases nothing. The checks run first, and a failing one stops the release.
+#
+# The installer and the updates are Velopack's: `vpk` packs the app for its channel and
+# uploads it to the GitHub release, with the feed (`releases.<channel>.json`) the app reads.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Stable releases only: which part of the version goes up'
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      notes:
+        description: 'Release notes (Markdown). Empty: the CHANGELOG section of a stable version, or the commits since the last release of the channel'
+        type: string
+        required: false
+
+# One release at a time; one that runs is never cancelled.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # The version of Velopack's `vpk`: the same as the `velopack` crate of the app.
+  VPK_VERSION: 1.3.39-g8d2844f
+
+jobs:
+  # Who may release, and from where: the maintainers below, on main or dev. Both who
+  # started the run and who started it again (a re-run keeps the first one's actor) must be
+  # one. This is a guard against mistakes; who can write to the repository can publish a
+  # release anyway, and the `release` environment can require a maintainer's approval.
+  allowed:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    steps:
+      - name: Refuse anybody but a maintainer, and any branch but main or dev
+        env:
+          # The maintainers who may release, by GitHub login, between spaces.
+          MAINTAINERS: Velosand
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: |
+          case "$GITHUB_REF_NAME" in
+            main|dev) ;;
+            *) echo "::error::Releases are made from main (stable) or dev (dev), not from $GITHUB_REF_NAME."; exit 1 ;;
+          esac
+          for who in "$ACTOR" "$TRIGGERING_ACTOR"; do
+            case " $MAINTAINERS " in
+              *" $who "*) ;;
+              *) echo "::error::$who may not release NosVibeBOT."; exit 1 ;;
+            esac
+          done
+
+  checks:
+    needs: allowed
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: checks
+    runs-on: blacksmith-8vcpu-windows-2025
+    # Approval by a maintainer can be required for it in the settings of the repository.
+    environment: release
+    permissions:
+      # To make the release and its tag.
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Every tag: the version is counted from them.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Work out the version
+        id: version
+        run: |
+          release=$(node scripts/release-version.mjs "$GITHUB_REF_NAME" "${{ inputs.bump }}")
+          echo "$release"
+          for key in version tag channel prerelease previous; do
+            echo "$key=$(echo "$release" | node -pe "JSON.parse(require('fs').readFileSync(0))['$key']")" >> "$GITHUB_OUTPUT"
+          done
+
+      # For this build only: the tag is the record of the version, nothing is pushed back.
+      - name: Put the version in Cargo.toml
+        run: node scripts/release-version.mjs --write "${{ steps.version.outputs.version }}"
+
+      - name: Write the release notes
+        env:
+          NOTES: ${{ inputs.notes }}
+          VERSION: ${{ steps.version.outputs.version }}
+          CHANNEL: ${{ steps.version.outputs.channel }}
+          PREVIOUS: ${{ steps.version.outputs.previous }}
+        run: |
+          mkdir -p target/release-notes
+          notes=target/release-notes/notes.md
+          section=""
+          if [ "$CHANNEL" = stable ]; then
+            # The section of CHANGELOG.md headed `## [X.Y.Z]` or `## X.Y.Z`, without its heading.
+            section=$(awk -v v="$VERSION" '
+              /^## / { if (found) exit; h=$0; gsub(/[][]/, "", h); split(h, w, " "); if (w[2] == v) { found=1; next } }
+              found { print }' CHANGELOG.md)
+          fi
+          if [ -n "$NOTES" ]; then
+            printf '%s\n' "$NOTES" > "$notes"
+          elif [ -n "$section" ]; then
+            printf '%s\n' "$section" > "$notes"
+          else
+            range=${PREVIOUS:+$PREVIOUS..}HEAD
+            { echo "Changes since ${PREVIOUS:-the beginning}:"; echo; git log --no-merges --pretty='- %s (%h)' "$range"; } > "$notes"
+          fi
+          cat "$notes"
+
+      - name: Install the Rust toolchain of rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: lukka/get-cmake@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # Release builds only; not mixed with the cache of the checks.
+          key: release
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 9.0.x
+      - name: Install vpk
+        run: dotnet tool install -g vpk --version "$VPK_VERSION"
+
+      - name: Build NosVibeBOT
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          mkdir -p target/pack
+          cp target/release/NosVibeBOT.exe target/pack/
+
+      # The last release of the channel: Velopack makes the delta package against it. The
+      # newest stable release is GitHub's `latest`, wherever it is in the list of releases;
+      # the newest dev one is among the newest few, which is all `vpk download github` reads.
+      - name: Download the last release of the channel
+        env:
+          CHANNEL: ${{ steps.version.outputs.channel }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$CHANNEL" = stable ]; then
+            vpk download http --url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download" \
+              --channel stable --outputDir target/releases
+          else
+            vpk download github --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --token "$GH_TOKEN" \
+              --channel dev --outputDir target/releases --pre
+          fi || echo "No earlier release of the $CHANNEL channel: this one has no delta package."
+
+      - name: Pack
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          CHANNEL: ${{ steps.version.outputs.channel }}
+        run: |
+          vpk pack --packId NosVibeBOT --packTitle NosVibeBOT --packAuthors "NosVibe Community" \
+            --packVersion "$VERSION" --channel "$CHANNEL" \
+            --packDir target/pack --mainExe NosVibeBOT.exe \
+            --icon apps/nosvibebot/src-tauri/icons/icon.ico \
+            --releaseNotes target/release-notes/notes.md \
+            --outputDir target/releases
+          ls -la target/releases
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+          CHANNEL: ${{ steps.version.outputs.channel }}
+          PRE: ${{ steps.version.outputs.prerelease == 'true' && '--pre' || '' }}
+        run: |
+          # A draft first, with the channel's feed: nobody sees it, and nothing updates to it.
+          vpk upload github --repoUrl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" --token "$GH_TOKEN" \
+            --channel "$CHANNEL" --outputDir target/releases $PRE \
+            --tag "$TAG" --releaseName "NosVibeBOT $VERSION" --targetCommitish "$GITHUB_SHA"
+          gh release edit "$TAG" --notes-file target/release-notes/notes.md
+          # The installer of a stable release also under the name every link points to:
+          # releases/latest/download/NosVibeBOT-Setup.exe is always the newest stable one.
+          if [ "$CHANNEL" = stable ]; then
+            cp "target/releases/NosVibeBOT-$CHANNEL-Setup.exe" target/releases/NosVibeBOT-Setup.exe
+            gh release upload "$TAG" target/releases/NosVibeBOT-Setup.exe
+          fi
+          # Then published, with everything in it: this tags the commit that was built.
+          gh release edit "$TAG" --draft=false

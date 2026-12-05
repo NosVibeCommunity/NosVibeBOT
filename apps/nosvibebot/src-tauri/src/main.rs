@@ -23,6 +23,12 @@ use tauri::{Manager, WindowEvent, webview::PageLoadEvent};
 const WINDOW: &str = "main";
 
 fn main() -> Result<()> {
+    // Velopack first: its setup and updater start NosVibeBOT to tell it that it was
+    // installed, updated or is being removed, and this answers them and exits, without
+    // asking to be administrator. An update downloaded before is not installed here, by
+    // whichever NosVibeBOT starts, but below, by the first one that runs.
+    velopack::VelopackApp::build().set_auto_apply_on_startup(false).run();
+
     let args: Vec<String> = std::env::args().collect();
     // Injecting into a game client that itself runs as administrator is impossible
     // otherwise, so NosVibeBOT always runs as one: Windows asks on launch.
@@ -46,6 +52,13 @@ fn main() -> Result<()> {
 
     let log = nosvibebot_runtime::log::init();
     tracing::info!("NosVibeBOT v{}", nosvibebot_runtime::VERSION);
+    // An update downloaded while NosVibeBOT ran before is installed as it starts again:
+    // Velopack does it once this process has exited, and starts the new version, which
+    // runs as administrator as this one does. Not while another NosVibeBOT runs: its
+    // files would be replaced under it.
+    if win32::first_instance() && nosvibebot_runtime::install_downloaded() {
+        return Ok(());
+    }
     tracing::info!("embedded dll: {} bytes ({})", payload::size(), payload::ARCH);
 
     // The window owns the main thread; everything else runs on the runtime's threads,
