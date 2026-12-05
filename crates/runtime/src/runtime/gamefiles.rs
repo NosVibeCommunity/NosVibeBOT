@@ -35,9 +35,9 @@ impl Runtime {
     }
 
     fn describe_settings(&self, problem: Option<String>) -> SettingsView {
-        let (game_data, minimize_to_tray, names) = {
+        let (game_data, minimize_to_tray, names, update_channel) = {
             let settings = self.settings.lock().unwrap();
-            (settings.game_data.clone(), settings.minimize_to_tray, settings.names.clone())
+            (settings.game_data.clone(), settings.minimize_to_tray, settings.names.clone(), settings.update_channel)
         };
         let problem = problem.or_else(|| game_data.as_deref().and_then(|folder| check_game_data(folder).err()));
         let detected = self.state.lock().unwrap().clients.iter().find_map(|client| client.data_dir().ok().filter(|dir| dir.is_dir()));
@@ -48,6 +48,7 @@ impl Runtime {
             minimize_to_tray,
             anonymous_names: names.enabled,
             chosen_names: names.chosen,
+            update_channel,
         }
     }
 

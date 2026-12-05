@@ -36,7 +36,7 @@ use tokio::sync::mpsc;
 use nosvibebot_clients::layouts::Layouts;
 use nosvibebot_configs::library::Library;
 use nosvibebot_link::{Listener, SessionHub};
-pub use runtime::{Interest, Runtime, Subscription, Wanted};
+pub use runtime::{Interest, Runtime, Subscription, Wanted, update_on_start};
 
 /// The version of NosVibeBOT, as the window and the tools are told.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -55,6 +55,7 @@ pub fn start(log: Arc<log::Log>) -> Result<(Arc<Runtime>, impl Future<Output = R
     let runtime = Arc::new(Runtime::new(sessions.clone(), layouts, library, data, log, nosvibebot_plugin_registry::all()));
     runtime.start_plugins();
     runtime.tell_names();
+    runtime.remember_version();
 
     let work = {
         let runtime = runtime.clone();
@@ -64,6 +65,7 @@ pub fn start(log: Arc<log::Log>) -> Result<(Arc<Runtime>, impl Future<Output = R
                 _ = runtime.clone().run(events_rx) => unreachable!("the runtime runs until the app exits"),
                 _ = runtime.clone().report_macros() => unreachable!("the macros are reported until the app exits"),
                 () = runtime.clone().keep_official() => unreachable!("the patchlist is kept until the app exits"),
+                () = runtime.clone().keep_updated() => unreachable!("updates are looked for until the app exits"),
                 result = tools::serve(runtime.clone()) => result.context("the tool API failed"),
             }
         }

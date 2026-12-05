@@ -46,7 +46,7 @@ NosVibeBOT's window, not a tool. Such a page talks to the program that serves it
 Right after connecting, NosVibeBOT sends a welcome:
 
 ```json
-{ "type": "welcome", "app": "0.2.0", "api": 2 }
+{ "type": "welcome", "app": "0.1.0", "api": 2 }
 ```
 
 `api` is the version of this document. It goes up only when something changes in a way
@@ -286,7 +286,7 @@ Each section says which [permission](#permissions) its methods take. The methods
 
 | Method          | Params | Result |
 | --------------- | ------ | ------ |
-| `api.version`   | –      | `{ "app": "0.2.0", "api": 2 }` |
+| `api.version`   | –      | `{ "app": "0.1.0", "api": 2 }` |
 | `api.methods`   | –      | The names of all methods, sorted. |
 | `tool.register` | `id`, `name`, `version?`, `permissions?`, `token?` | `{ "permissions": [...], "token"? }`: see [Registering](#registering). |
 
@@ -902,7 +902,7 @@ socket.onopen = async () => {
 What a tool sends and gets, in order, for "walk to a cell and watch the HP":
 
 ```text
-<- {"type":"welcome","app":"0.2.0","api":2}
+<- {"type":"welcome","app":"0.1.0","api":2}
 -> {"id":0,"method":"tool.register","params":{"id":"hp-watcher","name":"HP watcher","permissions":["game.read","game.act","packets.read"],"token":"5f2b...b7c3"}}
 <- {"type":"response","id":0,"result":{"permissions":["game.read","game.act","packets.read"]}}
 -> {"id":1,"method":"clients.list"}

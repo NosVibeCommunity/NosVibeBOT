@@ -23,6 +23,12 @@ use tauri::{Manager, WindowEvent, webview::PageLoadEvent};
 const WINDOW: &str = "main";
 
 fn main() -> Result<()> {
+    // Velopack first: its setup and updater start NosVibeBOT to tell it that it was
+    // installed, updated or is being removed, and this answers them and exits, without
+    // asking to be administrator. An update downloaded before is not installed here, by
+    // whichever NosVibeBOT starts, but below, by the first one that runs.
+    velopack::VelopackApp::build().set_auto_apply_on_startup(false).run();
+
     let args: Vec<String> = std::env::args().collect();
     // Injecting into a game client that itself runs as administrator is impossible
     // otherwise, so NosVibeBOT always runs as one: Windows asks on launch.
@@ -46,6 +52,13 @@ fn main() -> Result<()> {
 
     let log = nosvibebot_runtime::log::init();
     tracing::info!("NosVibeBOT v{}", nosvibebot_runtime::VERSION);
+    // An update downloaded while NosVibeBOT ran before is installed as it starts again:
+    // Velopack does it once this process has exited, and starts the new version. Not while
+    // another NosVibeBOT runs: its files would be replaced under it. One that starts while
+    // the first is being replaced exits, and the new version opens by itself.
+    if nosvibebot_runtime::update_on_start(win32::first_instance()) {
+        return Ok(());
+    }
     tracing::info!("embedded dll: {} bytes ({})", payload::size(), payload::ARCH);
 
     // The window owns the main thread; everything else runs on the runtime's threads,
@@ -56,6 +69,19 @@ fn main() -> Result<()> {
         let _runtime = runtime.enter();
         let (_runtime, work) = nosvibebot_runtime::start(log)?;
         return runtime.block_on(work);
+    }
+
+    // Without WebView2 there is no window, and the toolkit's own error says little.
+    if !win32::has_webview2() {
+        let missing = format!(
+            "NosVibeBOT needs the Microsoft Edge WebView2 Runtime, which this PC does not have.\n\n\
+             Install it from {} and start NosVibeBOT again.",
+            win32::WEBVIEW2_DOWNLOAD
+        );
+        tracing::error!("{missing}");
+        win32::alert(&missing);
+        runtime.shutdown_background();
+        return Ok(());
     }
 
     let result = window(&runtime, log);

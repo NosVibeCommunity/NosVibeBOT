@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: A security problem
-    url: https://github.com/Velosand/NosVibeBOT/security/advisories/new
+    url: https://github.com/NosVibeCommunity/NosVibeBOT/security/advisories/new
     about: Not an issue. Report it privately, as SECURITY.md says.

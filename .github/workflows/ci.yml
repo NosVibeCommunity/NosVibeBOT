@@ -1,0 +1,70 @@
+# The checks of a change. They run on Blacksmith's runners, which the organization pays for:
+# so only for the pull requests of the maintainers named in the `if` of each job, never for anybody
+# else's (a fork's included). They also run when started by hand, and before every release
+# (release.yml calls this workflow). Pushes to main and dev start nothing.
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+# A newer push to a pull request makes the checks of the one before pointless.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # The UI, the TypeScript packages, and how all of it is written: nothing here compiles
+  # Rust, so it runs on Linux, which costs half as much as Windows.
+  checks-node:
+    # The maintainers whose pull requests are checked, by GitHub login. The same list in both jobs.
+    if: github.event_name != 'pull_request' || contains(fromJSON('["Velosand"]'), github.event.pull_request.user.login)
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:ui
+      - run: pnpm test:tools
+      - name: Test the scripts of the repository
+        # A pattern, not the folder: Node 22 takes a folder for a file to run.
+        run: node --test "scripts/*.test.mjs"
+      - name: Build the UI
+        working-directory: apps/nosvibebot
+        run: npx vite build
+
+  # The Rust workspace is Windows only, and builds the 32-bit DLL with CMake and MSVC.
+  checks-rust:
+    # The maintainers whose pull requests are checked, by GitHub login. The same list in both jobs.
+    if: github.event_name != 'pull_request' || contains(fromJSON('["Velosand"]'), github.event.pull_request.user.login)
+    runs-on: blacksmith-8vcpu-windows-2025
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the Rust toolchain of rust-toolchain.toml
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: lukka/get-cmake@v4.5.1
+      # ~/.cargo and target/, the CMake builds of the DLL (in target/*/build) included.
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
+      - run: cargo xtask plugin check
+      # The types of the UI are made from the Rust ones (scripts/gen-types.mjs needs only Node).
+      - run: node scripts/gen-types.mjs --check

@@ -387,3 +387,30 @@ dialog.names-dialog[open] {
 .names-dialog .m-actions {
   justify-content: flex-end;
 }
+
+/* Asking before a change that cannot simply be taken back. */
+dialog.confirm-dialog {
+  width: min(480px, calc(100vw - 32px));
+}
+
+dialog.confirm-dialog[open] {
+  height: auto;
+  padding: 22px 24px;
+  gap: 14px;
+}
+
+.confirm-dialog h2 {
+  margin: 0;
+  font: 700 20px var(--font-display);
+}
+
+.confirm-dialog p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.confirm-dialog .m-actions {
+  justify-content: flex-end;
+}

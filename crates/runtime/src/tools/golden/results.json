@@ -1,6 +1,6 @@
 {
   "results": {
-    "api.version": { "app": "0.2.0", "api": 2 },
+    "api.version": { "app": "0.1.0", "api": 2 },
     "api.methods": ["api.methods", "api.version", "clients.list"],
     "tool.register": {
       "permissions": ["game.read", "packets.read"],

@@ -11,6 +11,7 @@ import type { Packet } from "./Packet";
 import type { PluginView } from "./PluginView";
 import type { ToolRequest } from "./ToolRequest";
 import type { ToolView } from "./ToolView";
+import type { UpdatesView } from "./UpdatesView";
 
 /**
  * What a subscription is sent.
@@ -23,4 +24,4 @@ updated?: Array<Entity>, moved?: Array<EntityMove>,
 /**
  * Entities that are no longer on the map.
  */
-removed?: Array<EntityKey>, } | { "type": "packets", packets: Array<Packet>, dropped: number, } | { "type": "bot", status: BotStatus, } | { "type": "macros", armed: Array<ArmedMacro>, runs: Array<MacroRun>, logs?: Array<MacroLogLine>, } | { "type": "macro_log", lines: Array<MacroLogLine>, } | { "type": "library" } | { "type": "plugins", plugins: Array<PluginView>, } | { "type": "tools", tools: Array<ToolView>, requests: Array<ToolRequest>, } | { "type": "plugin", plugin: string, event: unknown, } | { "type": "missed", count: number, };
+removed?: Array<EntityKey>, } | { "type": "packets", packets: Array<Packet>, dropped: number, } | { "type": "bot", status: BotStatus, } | { "type": "macros", armed: Array<ArmedMacro>, runs: Array<MacroRun>, logs?: Array<MacroLogLine>, } | { "type": "macro_log", lines: Array<MacroLogLine>, } | { "type": "library" } | { "type": "plugins", plugins: Array<PluginView>, } | { "type": "tools", tools: Array<ToolView>, requests: Array<ToolRequest>, } | { "type": "updates", updates: UpdatesView, } | { "type": "plugin", plugin: string, event: unknown, } | { "type": "missed", count: number, };

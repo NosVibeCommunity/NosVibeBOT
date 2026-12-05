@@ -15,7 +15,7 @@ Windows 10 or 11 with:
 - WebView2, which Windows 10 and 11 have
 
 ```sh
-git clone https://github.com/Velosand/NosVibeBOT.git
+git clone https://github.com/NosVibeCommunity/NosVibeBOT.git
 cd NosVibeBOT
 pnpm install
 pnpm dev        # from an elevated terminal: the UI's dev server, and NosVibeBOT showing it
@@ -44,9 +44,19 @@ and `NOSVIBEBOT_DATA_DIR` points NosVibeBOT at a data folder other than your own
 | The tool API | `crates/tool-api`, `crates/runtime/src/tools`, [docs/TOOL_API.md](docs/TOOL_API.md) |
 | A new version of the game client | No code: a layout, [docs/LAYOUTS.md](docs/LAYOUTS.md) |
 
+## Branches
+
+- **`dev`** takes the pull requests. Dev releases are made from it.
+- **`main`** is what stable releases are made from: `dev` is merged into it when it is
+  ready to be one.
+
+Merging into either releases nothing: the maintainers make releases by hand.
+
 ## Check it
 
-There is no CI yet, so these are run by hand before a pull request, and all of them pass:
+CI (`.github/workflows/ci.yml`, on [Blacksmith](https://blacksmith.sh) runners) runs these
+on the pull requests of the maintainers, and before every release. Run them yourself before
+a pull request; all of them pass:
 
 ```sh
 pnpm format:check && pnpm lint && pnpm typecheck     # the UI: Prettier, ESLint, TypeScript
@@ -56,6 +66,7 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 cargo xtask plugin check                             # every plugin can be built into NosVibeBOT
+node --test "scripts/*.test.mjs"                     # the scripts of the repository
 ```
 
 - The types the UI shares with the app are generated: after changing a Rust type that
@@ -96,8 +107,9 @@ that touches one says so at the top.
 - A Tauri command is listed in `build.rs` and in the capability of the main window, and
   the window never shows a page that is not NosVibeBOT's own.
 - NosVibeBOT talks to the game clients and the tools of this machine. Online it only reads
-  Gameforge's patchlist and the Discord invite's counts; nothing is ever sent about the
-  player, and a new connection is a change to the security model.
+  Gameforge's patchlist, the Discord invite's counts and its own GitHub releases (for
+  updates); nothing is ever sent about the player, and a new connection is a change to the
+  security model.
 
 ### Words
 

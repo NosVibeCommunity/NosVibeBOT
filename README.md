@@ -54,9 +54,24 @@ pay for, which makes it a far easier sell than anything built on a paid bot.
 The more people build on it, the better it gets for everyone. **[Help make NosVibeBOT a real alternative to the paid
 bots.](#-contribute)**
 
+## Download
+
+**[Download NosVibeBOT-Setup.exe](https://github.com/NosVibeCommunity/NosVibeBOT/releases/latest/download/NosVibeBOT-Setup.exe)**
+and run it. NosVibeBOT installs itself without asking for an administrator, and updates
+itself from then on. It asks for administrator rights when it starts, to inject game clients.
+
+On its first start it asks which version you want to use:
+
+- **Stable** (recommended): tested releases. Updates less often, and everything should just work.
+- **Dev**: the newest features first, released as they are made. Things may break, and you help find what does.
+
+Switch at any time in **Settings → General → Updates**. Going back from Dev to Stable can install an older version: your
+configs stay, but features that are only in Dev go away. Every release is on the
+[releases page](https://github.com/NosVibeCommunity/NosVibeBOT/releases).
+
 ## Run and build
 
-There are no releases yet, so NosVibeBOT is built from source.
+To work on NosVibeBOT, build it from source.
 
 **You need**: Windows 10 or 11, [Rust](https://rustup.rs) (stable, MSVC), Visual Studio 2022 with the C++ workload, CMake ≥ 3.24,
 Node.js ≥ 22.13 and pnpm.
@@ -68,7 +83,7 @@ pnpm build   # target/release/NosVibeBOT.exe: one file with the UI and the DLL i
 ```
 
 NosVibeBOT runs as administrator so it can inject any game client. Run `pnpm dev` from an **elevated terminal** to keep its output
-where you typed. `NosVibeBOT --headless` runs it without a window.
+where you typed.
 
 ## Documentation
 

@@ -318,6 +318,76 @@
   display: none;
 }
 
+/* A downloaded update and the restart that installs it; after an update, what to restart. */
+.update-banner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 8px 10px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.update-banner[data-done] {
+  border-color: color-mix(in srgb, var(--go) 40%, transparent);
+  background: color-mix(in srgb, var(--go) 10%, transparent);
+}
+
+.update-banner .update-mark {
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.update-banner[data-done] .update-mark {
+  color: var(--go);
+}
+
+.update-banner .label {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+
+.update-banner small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.update-banner small[data-tone='bad'] {
+  color: var(--bad);
+}
+
+.update-banner .btn {
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
+.update-banner .icon-btn {
+  margin: -4px -6px 0 0;
+}
+
+.app.collapsed .update-banner {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.app.collapsed .update-banner .update-mark,
+.app.collapsed .update-banner .label,
+.app.collapsed .update-banner .btn span {
+  display: none;
+}
+
+.app.collapsed .update-banner[data-done] {
+  display: none;
+}
+
 /* The foot of the sidebar: which NosVibeBOT this is. */
 .sidebar-version {
   padding: 0 12px;

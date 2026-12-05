@@ -1,11 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { commands } from '../../bridge/commands.ts'
 import { Icon, type IconName, Switch } from '@nosvibebot/ui'
 import { useAbout } from '../../shared/about.ts'
 import { forgetImages } from '../../shared/gameImage.ts'
 import { hrefOf } from '../../shared/router.ts'
-import type { SettingsView } from '../../protocol.ts'
+import type { SettingsView, UpdateChannel, UpdateState } from '../../protocol.ts'
+import { DOWNGRADE_WARNING, useUpdates } from '../../shared/updates.ts'
+import { ChannelChoice } from '../welcome/Welcome.tsx'
 import { Layouts } from '../layouts/Layouts.tsx'
 import type { Character } from '../party/party.ts'
 import { NamesDialog } from './NamesDialog.tsx'
@@ -63,6 +65,7 @@ export function SettingsPage({ path, characters }: { path: string[]; characters:
       <div className="settings-panel" role="tabpanel">
         {tab.key === 'general' && (
           <>
+            <Updates />
             <GameData />
             <Window />
           </>
@@ -104,6 +107,122 @@ function Row({ title, children, control, wide }: { title: string; children: Reac
       </div>
       <div className="settings-control">{control}</div>
     </div>
+  )
+}
+
+/** Which releases NosVibeBOT updates itself to, and where its updater is. */
+function Updates() {
+  const updates = useUpdates()
+  const { settings, error, change } = useSettings()
+  const [confirming, setConfirming] = useState(false)
+  const [failure, setFailure] = useState<string>()
+  const switchTo = (channel: UpdateChannel) => void change(commands.setUpdateChannel(channel)).catch(ignore)
+  const choose = (channel: UpdateChannel) => {
+    if (channel === settings?.updateChannel) return
+    // Back from dev can be back to an older version: the player is told first.
+    if (channel === 'stable' && settings?.updateChannel === 'dev') setConfirming(true)
+    else switchTo(channel)
+  }
+  const act = (asked: Promise<unknown>) => {
+    setFailure(undefined)
+    asked.catch((e: Error) => setFailure(e.message))
+  }
+  const state = updates?.state
+
+  return (
+    <Section icon="star" title="Updates" summary="NosVibeBOT updates itself, from the releases of the version you follow.">
+      <Row title="Version" wide control={<ChannelChoice value={settings?.updateChannel} onChange={choose} disabled={!settings} />}>
+        Which releases NosVibeBOT installs as updates.
+      </Row>
+      <Row
+        title={updates ? `NosVibeBOT ${updates.version}` : 'NosVibeBOT'}
+        control={
+          state?.state === 'ready' ? (
+            <button type="button" className="btn btn-go" onClick={() => act(commands.applyUpdate())}>
+              {state.downgrade ? 'Restart to switch' : 'Restart to update'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-line"
+              onClick={() => act(commands.checkForUpdates())}
+              disabled={!updates?.installed || !updates.channel || state?.state === 'checking' || state?.state === 'downloading'}
+            >
+              Check for updates
+            </button>
+          )
+        }
+      >
+        {updates === undefined
+          ? 'Asking NosVibeBOT…'
+          : updates.installed
+            ? 'Updates are looked for when NosVibeBOT starts and every few hours, and downloaded in the background. A downloaded update is installed the next time NosVibeBOT starts.'
+            : 'This copy of NosVibeBOT was not installed by its setup, so it does not update itself.'}
+      </Row>
+      {updates?.installed && state && <UpdateStatus state={state} />}
+      {(failure ?? error) && <Status tone="bad">{failure ?? error}</Status>}
+      {confirming && (
+        <ConfirmDowngrade
+          onConfirm={() => {
+            setConfirming(false)
+            switchTo('stable')
+          }}
+          onClose={() => setConfirming(false)}
+        />
+      )}
+    </Section>
+  )
+}
+
+function UpdateStatus({ state }: { state: UpdateState }) {
+  switch (state.state) {
+    case 'idle':
+      return <Status tone="ok">Up to date</Status>
+    case 'checking':
+      return <Status>Looking for a newer version…</Status>
+    case 'downloading':
+      return (
+        <Status>
+          Downloading {state.version}: {state.percent}%
+        </Status>
+      )
+    case 'ready':
+      return (
+        <Status tone="ok">
+          {state.version} is downloaded.{' '}
+          {state.downgrade ? 'Restart to switch to it.' : 'It is installed the next time NosVibeBOT starts, or now with a restart.'}
+        </Status>
+      )
+    case 'failed':
+      return <Status tone="bad">{state.reason}</Status>
+  }
+}
+
+/** Asks before going from Dev back to Stable, which can be going back to an older version. */
+function ConfirmDowngrade({ onConfirm, onClose }: { onConfirm: () => void; onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    dialog.current?.showModal()
+  }, [])
+  return (
+    <dialog
+      ref={dialog}
+      className="confirm-dialog"
+      aria-labelledby="downgrade-title"
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <h2 id="downgrade-title">Switch to Stable?</h2>
+      <p>{DOWNGRADE_WARNING}</p>
+      <footer className="m-actions">
+        <button type="button" className="btn btn-line" onClick={onClose} autoFocus>
+          Stay on Dev
+        </button>
+        <button type="button" className="btn btn-go" onClick={onConfirm}>
+          Switch to Stable
+        </button>
+      </footer>
+    </dialog>
   )
 }
 

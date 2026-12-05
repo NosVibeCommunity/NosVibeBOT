@@ -90,7 +90,7 @@ impl Runtime {
     }
 
     /// Changes the settings and keeps them; the game clients are told the names as they are then.
-    fn change_settings(&self, change: impl FnOnce(&mut Settings) -> Result<(), String>) -> Result<SettingsView, String> {
+    pub(super) fn change_settings(&self, change: impl FnOnce(&mut Settings) -> Result<(), String>) -> Result<SettingsView, String> {
         {
             let mut settings = self.settings.lock().unwrap();
             let mut changed = settings.clone();

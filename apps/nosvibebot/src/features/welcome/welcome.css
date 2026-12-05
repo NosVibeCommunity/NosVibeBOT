@@ -1,0 +1,182 @@
+/* ---------- The first start: the whole window, one question at a time ---------- */
+
+.welcome {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 32px 16px;
+  background: radial-gradient(ellipse 60% 50% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%), var(--shell);
+}
+
+.welcome-panel {
+  width: min(600px, 100%);
+  display: grid;
+  gap: 26px;
+}
+
+.welcome-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 700 22px var(--font-display);
+  letter-spacing: 0.01em;
+}
+
+.welcome-brand img {
+  width: 40px;
+  height: 40px;
+}
+
+.welcome-brand b {
+  color: var(--accent);
+}
+
+.welcome-step {
+  display: grid;
+  gap: 18px;
+}
+
+.welcome-step h1 {
+  margin: 0;
+  font: 700 30px/1.15 var(--font-display);
+}
+
+.welcome-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.welcome-error {
+  margin: 0;
+  color: var(--bad);
+  font-size: 14px;
+}
+
+.welcome-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+/* The channels: two cards to choose between, the chosen one outlined in the accent. */
+.channel-choice {
+  display: grid;
+  gap: 10px;
+}
+
+.channel-card {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px 16px 50px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast),
+    background var(--t-fast);
+}
+
+.channel-card:hover {
+  border-color: var(--line-hi);
+}
+
+.channel-card[data-checked] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+}
+
+.channel-card:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.channel-card:has(input:disabled) {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.channel-card input {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.channel-card b {
+  font: 600 16px var(--font-ui);
+}
+
+.channel-card span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* An optional setting of the second step: what it is, then its control. */
+.welcome-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+
+.welcome-option > span {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.welcome-option b {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.welcome-progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--card-hi);
+}
+
+.welcome-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--t-med) var(--ease);
+}
+
+/* Nothing to count yet: a short bar goes back and forth. */
+.welcome-progress i[data-waiting] {
+  width: 30% !important;
+  animation: welcome-waiting 1.4s var(--ease) infinite alternate;
+}
+
+@keyframes welcome-waiting {
+  from {
+    transform: translateX(-10%);
+  }
+  to {
+    transform: translateX(240%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-progress i[data-waiting] {
+    animation: none;
+  }
+}
