@@ -167,7 +167,6 @@ jobs:
           vpk pack --packId NosVibeBOT --packTitle NosVibeBOT --packAuthors "NosVibe Community" \
             --packVersion "$VERSION" --channel "$CHANNEL" \
             --packDir target/pack --mainExe NosVibeBOT.exe --runtime win-x64 \
-            --framework webview2 \
             --icon apps/nosvibebot/src-tauri/icons/icon.ico \
             --releaseNotes target/release-notes/notes.md \
             --outputDir target/releases
@@ -183,14 +182,16 @@ jobs:
         run: |
           # A run that was stopped after its upload leaves a draft of this version: drafts have
           # no tag, so a new run works out the same version, and its upload would be refused.
-          # A draft is only ever this workflow's, and nobody has it: it goes. A published
-          # release of this version is never replaced.
-          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
-            if [ "$draft" = true ]; then
-              echo "Deleting the draft of $TAG an earlier run left."
+          # Such a draft goes, but only one this workflow made: named as it names them, for
+          # this very commit. Any other release of this tag (published, or a draft of
+          # somebody's) is left as it is, and the run stops.
+          if found=$(gh release view "$TAG" --json isDraft,name,targetCommitish \
+            --jq '"\(.isDraft) \(.targetCommitish) \(.name)"' 2>/dev/null); then
+            if [ "$found" = "true $GITHUB_SHA NosVibeBOT $VERSION" ]; then
+              echo "Deleting the draft of $TAG an earlier run of this commit left."
               gh release delete "$TAG" --yes
             else
-              echo "::error::$TAG is published already."
+              echo "::error::There is a release of $TAG already ($found). Delete it, or release another version."
               exit 1
             fi
           fi

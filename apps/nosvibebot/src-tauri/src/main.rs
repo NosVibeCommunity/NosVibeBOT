@@ -71,6 +71,19 @@ fn main() -> Result<()> {
         return runtime.block_on(work);
     }
 
+    // Without WebView2 there is no window, and the toolkit's own error says little.
+    if !win32::has_webview2() {
+        let missing = format!(
+            "NosVibeBOT needs the Microsoft Edge WebView2 Runtime, which this PC does not have.\n\n\
+             Install it from {} and start NosVibeBOT again.",
+            win32::WEBVIEW2_DOWNLOAD
+        );
+        tracing::error!("{missing}");
+        win32::alert(&missing);
+        runtime.shutdown_background();
+        return Ok(());
+    }
+
     let result = window(&runtime, log);
     if let Err(e) = &result {
         tracing::error!("{e:#}");

@@ -56,8 +56,9 @@ UI (webview) <-> NosVibeBOT (runtime) <-> named pipe <-> nosvibebot.dll  (game c
 ```
 
 NosVibeBOT ships as a **single executable**: the UI and the DLL are embedded in it.
-The window is a webview (WebView2, part of Windows 10 and 11) that shows the UI;
-the two talk without a network (`apps/nosvibebot/src-tauri/src/commands`):
+The window is a webview (WebView2, part of Windows 10 and 11) that shows the UI. Neither
+the installer nor NosVibeBOT downloads WebView2: on a PC without it, NosVibeBOT says so
+and where Microsoft's installer is, and exits. The UI and the runtime talk without a network (`apps/nosvibebot/src-tauri/src/commands`):
 
 - **Commands.** What the UI asks is one command per request, answered with a result or
   failing with why: each is a typed method of the runtime (`crates/runtime/src/runtime`)

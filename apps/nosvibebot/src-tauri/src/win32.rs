@@ -46,6 +46,46 @@ pub fn first_instance() -> bool {
     created.is_ok() && unsafe { GetLastError() } != ERROR_ALREADY_EXISTS
 }
 
+/// Whether the Microsoft Edge WebView2 Runtime is installed: the window is one of its
+/// webviews. Windows 11 has it, and Windows Update brings it to Windows 10; a PC without it
+/// installs it from Microsoft (`WEBVIEW2_DOWNLOAD`). Read where Microsoft says to read it:
+/// the version EdgeUpdate keeps, for all users or for this one.
+pub fn has_webview2() -> bool {
+    use windows::Win32::System::Registry::{HKEY, HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
+    const CLIENT: &str = r"Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
+    let places: [(HKEY, String); 3] = [
+        (HKEY_LOCAL_MACHINE, format!(r"SOFTWARE\WOW6432Node\{CLIENT}")),
+        (HKEY_LOCAL_MACHINE, format!(r"SOFTWARE\{CLIENT}")),
+        (HKEY_CURRENT_USER, format!(r"Software\{CLIENT}")),
+    ];
+    places.iter().any(|(root, key)| {
+        let mut version = [0u16; 64];
+        let mut size = size_of_val(&version) as u32;
+        // SAFETY: the strings live until the call returns, and `size` is the size of `version` in bytes.
+        let read = unsafe {
+            RegGetValueW(
+                *root,
+                &HSTRING::from(key.as_str()),
+                w!("pv"),
+                RRF_RT_REG_SZ,
+                None,
+                Some(version.as_mut_ptr().cast()),
+                Some(&mut size),
+            )
+        };
+        if read.is_err() {
+            return false;
+        }
+        // `size` counts the closing NUL, in bytes.
+        let chars = (size as usize / 2).saturating_sub(1).min(version.len());
+        let version = String::from_utf16_lossy(&version[..chars]);
+        !version.is_empty() && version != "0.0.0.0"
+    })
+}
+
+/// Where Microsoft's installer of the WebView2 Runtime is.
+pub const WEBVIEW2_DOWNLOAD: &str = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
+
 /// Whether this process runs as administrator.
 pub fn is_elevated() -> bool {
     let mut token = HANDLE::default();

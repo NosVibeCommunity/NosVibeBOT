@@ -193,17 +193,32 @@ enum OnStart {
     GiveWay,
 }
 
-fn on_start(first_instance: bool, updating: Option<&Updating>, now: u64) -> OnStart {
+/// `updater_busy`: whether Velopack's updater holds its lock, which it does from when this
+/// NosVibeBOT has exited until the update is installed.
+fn on_start(first_instance: bool, updating: Option<&Updating>, now: u64, updater_busy: impl FnOnce() -> bool) -> OnStart {
     if !first_instance {
         let replacing = updating.is_some_and(|updating| now.saturating_sub(updating.at) < UPDATING_FOR);
         return if replacing { OnStart::GiveWay } else { OnStart::Run };
     }
     match updating {
-        // Still the version that was being updated: Velopack could not install the new one
-        // (a file of it in use, say) and started this one again.
-        Some(updating) if updating.from == VERSION && updating.to != VERSION => OnStart::SkipInstall,
+        // Still the version that was being updated: either Velopack is installing the new one
+        // right now (started by hand meanwhile), or it could not (a file of it in use, say)
+        // and started this one again.
+        Some(updating) if updating.from == VERSION && updating.to != VERSION => {
+            if updater_busy() {
+                OnStart::GiveWay
+            } else {
+                OnStart::SkipInstall
+            }
+        }
         _ => OnStart::Install,
     }
+}
+
+/// Whether Velopack's updater is installing an update now: it holds the lock of the
+/// packages folder while it does.
+fn updater_busy() -> bool {
+    auto_locate_app_manifest(LocationContext::FromCurrentExe).is_ok_and(|locator| locator.try_get_exclusive_lock().is_err())
 }
 
 /// What NosVibeBOT does about updates as it starts, once it runs as administrator: installs
@@ -221,9 +236,13 @@ pub fn update_on_start(first_instance: bool) -> bool {
     let file = config::data_dir().ok().map(|data| data.join(UPDATING_FILE));
     let updating: Option<Updating> =
         file.as_ref().and_then(|file| std::fs::read(file).ok()).and_then(|json| serde_json::from_slice(&json).ok());
-    let decided = on_start(first_instance, updating.as_ref(), now());
-    if first_instance && let Some(file) = &file {
-        // Read once: whatever it said is done with.
+    let decided = on_start(first_instance, updating.as_ref(), now(), updater_busy);
+    if first_instance
+        && decided != OnStart::GiveWay
+        && let Some(file) = &file
+    {
+        // Read once: whatever it said is done with. Not while the update goes on: what it
+        // says is still true.
         let _ = std::fs::remove_file(file);
     }
     match decided {
@@ -483,9 +502,9 @@ mod tests {
     #[test]
     fn the_first_one_to_start_installs_an_update() {
         use super::{OnStart, on_start};
-        assert_eq!(on_start(true, None, 1000), OnStart::Install);
+        assert_eq!(on_start(true, None, 1000, || false), OnStart::Install);
         // The update worked: this is the new version.
-        assert_eq!(on_start(true, Some(&updating("0.0.1", crate::VERSION, 990)), 1000), OnStart::Install);
+        assert_eq!(on_start(true, Some(&updating("0.0.1", crate::VERSION, 990)), 1000, || false), OnStart::Install);
     }
 
     /// Velopack starts the old version again when it could not install the new one: that
@@ -493,16 +512,24 @@ mod tests {
     #[test]
     fn a_failed_update_is_not_tried_again_at_once() {
         use super::{OnStart, on_start};
-        assert_eq!(on_start(true, Some(&updating(crate::VERSION, "9.9.9", 990)), 1000), OnStart::SkipInstall);
+        assert_eq!(on_start(true, Some(&updating(crate::VERSION, "9.9.9", 990)), 1000, || false), OnStart::SkipInstall);
+    }
+
+    /// Started by hand while Velopack installs the update (the first one has exited): the
+    /// old version does not open, to be closed by Velopack a moment later.
+    #[test]
+    fn one_started_while_the_update_is_installed_gives_way() {
+        use super::{OnStart, on_start};
+        assert_eq!(on_start(true, Some(&updating(crate::VERSION, "9.9.9", 990)), 1000, || true), OnStart::GiveWay);
     }
 
     /// One that starts while the first is being replaced does not run the old version.
     #[test]
     fn a_second_one_gives_way_to_an_update() {
         use super::{OnStart, UPDATING_FOR, on_start};
-        assert_eq!(on_start(false, Some(&updating(crate::VERSION, "9.9.9", 990)), 1000), OnStart::GiveWay);
-        assert_eq!(on_start(false, Some(&updating(crate::VERSION, "9.9.9", 1000 - UPDATING_FOR)), 1000), OnStart::Run);
-        assert_eq!(on_start(false, None, 1000), OnStart::Run);
+        assert_eq!(on_start(false, Some(&updating(crate::VERSION, "9.9.9", 990)), 1000, || false), OnStart::GiveWay);
+        assert_eq!(on_start(false, Some(&updating(crate::VERSION, "9.9.9", 1000 - UPDATING_FOR)), 1000, || false), OnStart::Run);
+        assert_eq!(on_start(false, None, 1000, || false), OnStart::Run);
     }
 
     /// Settings of a version from before the channels are read by one that has them, and
