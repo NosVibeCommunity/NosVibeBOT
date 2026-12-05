@@ -15,10 +15,19 @@ on:
 permissions:
   pull-requests: write
 
+# Several events of one pull request come at once (opened, then edited): one run at a time,
+# and each looks at the pull request as it is by then.
+concurrency:
+  group: pr-target-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
 jobs:
   retarget:
-    # Not `dev` itself (of this repository): that is how a stable release is made.
-    if: github.event.pull_request.head.ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository
+    # Not `dev` itself (of this repository): that is how a stable release is made. An edit
+    # matters only when it changed the branch the pull request goes to.
+    if: >-
+      (github.event.pull_request.head.ref != 'dev' || github.event.pull_request.head.repo.full_name != github.repository)
+      && (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ubuntu-latest
     steps:
       - name: Move the pull request to dev
@@ -28,6 +37,13 @@ jobs:
           NUMBER: ${{ github.event.pull_request.number }}
           HEAD: ${{ github.event.pull_request.head.label }}
         run: |
+          # The event says where the pull request went when it happened; another run may
+          # have moved it since.
+          base=$(gh pr view "$NUMBER" --json baseRefName --jq .baseRefName)
+          if [ "$base" != main ]; then
+            echo "#$NUMBER goes to $base already."
+            exit 0
+          fi
           gh pr edit "$NUMBER" --base dev
           gh pr comment "$NUMBER" --body "Thanks for the pull request! Changes go to \`dev\` first: \`main\` only takes \`dev\` when it is ready to be a stable release. This pull request now targets \`dev\`; nothing else about it changed. (See CONTRIBUTING.md, \"Branches\".)"
           echo "Moved #$NUMBER ($HEAD) from main to dev."
