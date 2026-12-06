@@ -51,4 +51,6 @@ void register_friends_api(Router& router, game::GameClient& game);
 /// What is captured reaches the app as `packets` events (see ipc/protocol.hpp).
 void register_packets_api(Router& router, game::PacketHub& packets);
 
+void register_minigame_api(Router& router, game::GameClient& game);
+
 }  // namespace nosvibebot::api

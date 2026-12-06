@@ -59,6 +59,9 @@ NOSVIBEBOT_GLOBAL(kLoginScreen)      // -> TNTLoginWidget: the login screen, whi
 NOSVIBEBOT_GLOBAL(kFriendList)       // -> TBuddyWidget: the friend list
 NOSVIBEBOT_GLOBAL(kLanguage)         // -> the number of the client's language (a byte), an index into kLanguageCodes
 NOSVIBEBOT_GLOBAL(kLanguageCodes)    // -> an array of AnsiStrings, the language codes: "UK", "DE", "FR", ...
+NOSVIBEBOT_GLOBAL(kMiniGameManager)  //  -> TMiniGameManager
+NOSVIBEBOT_GLOBAL(kMiniGamePoints)   // -> production points widget
+NOSVIBEBOT_GLOBAL(kArrowWidget)      // -> Miniland building arrow widget
 
 // ---------------------------------------------------------------------------
 // Functions. All use Delphi's `register` convention: arguments in EAX, EDX, ECX, further
@@ -126,6 +129,7 @@ NOSVIBEBOT_CLASS(kServerSelect)
 NOSVIBEBOT_CLASS(kNetworkClient)  // what Global::kNetwork holds
 NOSVIBEBOT_CLASS(kServerList)
 NOSVIBEBOT_CLASS(kFriendList)
+NOSVIBEBOT_CLASS(kMiniGameManager)
 
 // ---------------------------------------------------------------------------
 // Fields and constants, grouped by the object they belong to. Which handler of the game
@@ -387,6 +391,51 @@ NOSVIBEBOT_FIELD(friend_entry, kRelation, std::int32_t, kUntracked)
 
 // game_action: the numbers Function::kGameAction takes.
 NOSVIBEBOT_CONSTANT(game_action, kRest, std::uint32_t)  // `rest` for the character and its companions
+
+// minigame_manager
+NOSVIBEBOT_FIELD(minigame_manager, kCurrent, Pointer, kMiniGameManager)
+NOSVIBEBOT_FIELD(minigame_manager, kCurrentType, std::uint8_t, kMiniGameManager)
+NOSVIBEBOT_FIELD(minigame_manager, kDurability, Pointer, kMiniGameManager)
+
+// minigame_points
+NOSVIBEBOT_FIELD(minigame_points, kProductionPoints, std::int32_t, kUntracked)
+NOSVIBEBOT_FIELD(minigame_points, kArrowList, Pointer, kUntracked)
+NOSVIBEBOT_FIELD(minigame_arrow, kVisible, std::uint8_t, kUntracked)
+
+// minigame_common (kVisible to istniejące widget::kVisible = 0x18)
+NOSVIBEBOT_FIELD(minigame_common, kStatus, std::int32_t, kUntracked)
+NOSVIBEBOT_CONSTANT(minigame_arrow, kStride, std::uint32_t)
+
+// fish_pond
+NOSVIBEBOT_FIELD(fish_pond, kFishData, FishSlots, kUntracked)
+NOSVIBEBOT_FIELD(fish_pond, kHp, std::uint8_t, kUntracked)
+NOSVIBEBOT_FIELD(fish_pond, kPoints, std::uint16_t, kUntracked)
+NOSVIBEBOT_FIELD(fish_pond, kComboArrow, std::uint8_t, kUntracked)
+
+// timing_track (shared by StoneQuarry, SawMill, ShootingRange paddles/tracks)
+NOSVIBEBOT_FIELD(timing_track, kData, Pointer, kUntracked)
+NOSVIBEBOT_FIELD(timing_track, kHitbox, Pointer, kUntracked)
+
+// stone_quarry
+NOSVIBEBOT_FIELD(stone_quarry, kRightTracks, WigglerTracks, kUntracked)
+NOSVIBEBOT_FIELD(stone_quarry, kLeftTracks, WigglerTracks, kUntracked)
+NOSVIBEBOT_FIELD(stone_quarry, kHp, std::uint8_t, kUntracked)
+NOSVIBEBOT_FIELD(stone_quarry, kPoints, std::uint16_t, kUntracked)
+NOSVIBEBOT_FIELD(stone_quarry, kComboBonus, std::int32_t, kUntracked)
+
+// saw_mill
+NOSVIBEBOT_FIELD(saw_mill, kLeftPaddle, Pointer, kUntracked)
+NOSVIBEBOT_FIELD(saw_mill, kRightPaddle, Pointer, kUntracked)
+NOSVIBEBOT_FIELD(saw_mill, kHp, std::uint8_t, kUntracked)
+NOSVIBEBOT_FIELD(saw_mill, kPoints, std::uint16_t, kUntracked)
+NOSVIBEBOT_FIELD(saw_mill, kCombo, std::uint8_t, kUntracked)
+
+// shooting_range
+NOSVIBEBOT_FIELD(shooting_range, kRightTracks, ShootingTracks, kUntracked)
+NOSVIBEBOT_FIELD(shooting_range, kLeftTracks, ShootingTracks, kUntracked)
+NOSVIBEBOT_FIELD(shooting_range, kHp, std::uint8_t, kUntracked)
+NOSVIBEBOT_FIELD(shooting_range, kPoints, std::uint16_t, kUntracked)
+NOSVIBEBOT_FIELD(shooting_range, kAmmo, std::uint8_t, kUntracked)
 
 #undef NOSVIBEBOT_GLOBAL
 #undef NOSVIBEBOT_FUNCTION
