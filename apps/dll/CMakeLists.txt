@@ -92,6 +92,8 @@ add_library(nosvibebot_dll SHARED
     src/game/skills.cpp
     src/game/slots.cpp
     src/ipc/pipe_client.cpp
+    src/api/minigame_api.cpp
+    src/game/minigame.cpp
 )
 set_target_properties(nosvibebot_dll PROPERTIES OUTPUT_NAME "nosvibebot" PREFIX "")
 target_link_libraries(nosvibebot_dll PRIVATE nosvibebot_layout minhook nlohmann_json::nlohmann_json dbghelp)

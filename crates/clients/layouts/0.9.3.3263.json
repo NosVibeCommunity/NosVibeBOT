@@ -109,7 +109,22 @@
       "pattern": "C6 45 ?? 01 A1 ?? ?? ?? ?? FF 30 68 ?? ?? ?? ?? A1 ?? ?? ?? ?? 0F B6 00 8B 15 ?? ?? ?? ?? FF 34 82",
       "operand": 26,
       "note": "language codes"
-    }
+    },
+    "kMiniGameManager": {
+  "pattern": "A1 ?? ?? ?? ?? 8B 08 FF 51 ?? A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? A1",
+  "operand": 1,
+  "note": "minigame manager: holds pointer to the active minigame widget and type."
+    },
+    "kMiniGamePoints": {
+  "pattern": "A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? 0F BF C0 BA 58 02 00 00 2B D0 D1 FA 79 03 83 D2 00 A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? 8B CB B2 01 A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? A3 ?? ?? ?? ?? A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? 0F BF C0 BA 20 03 00 00 2B D0 D1 FA 79 03 83 D2 00 A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? 0F BF C0 BA 58 02 00 00 2B D0 D1 FA 79 03 83 D2 00 A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? 8B CB B2 01 A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? A3 ?? ?? ?? ?? 8B CB",
+  "operand": 1,
+  "note": "minigame points widget: stores current production points."
+    },
+    "kArrowWidget": {
+  "pattern": "A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? 0F BF C0 BA 20 03 00 00 2B D0 D1 FA 79 03 83 D2 00 A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? 0F BF C0 BA 58 02 00 00 2B D0 D1 FA 79 03 83 D2 00 A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? 8B CB B2 01 A1 ?? ?? ?? ?? E8 ?? ?? ?? ?? A3 ?? ?? ?? ?? 8B CB",
+  "operand": 1,
+  "note": "Miniland building arrow widget (TArrowWidget)."
+}
   },
   "functions": {
     "kSendPacket": {
@@ -324,6 +339,10 @@
     "kFriendList": {
       "name": "TBuddyWidget",
       "size": "0x1220"
+    },
+    "kMiniGameManager": {
+  "name": "TMiniGameManager",
+  "size": "0xa8"
     }
   },
   "fields": {
@@ -875,7 +894,35 @@
     },
     "friend_entry.kRelation": {
       "offset": "0x14"
-    }
+    },
+    "minigame_manager.kCurrent": { "offset": "0x0c", "note": "active minigame widget" },
+    "minigame_manager.kCurrentType": { "offset": "0x70", "note": "0=quarry, 1=sawmill, 2=shooting, 3=fishpond" },
+    "minigame_manager.kDurability": { "offset": "0x94" },
+    "minigame_points.kProductionPoints": { "offset": "0xd0" },
+    "minigame_common.kStatus": { "offset": "0x38", "note": "0=none, 1=start, 2=playing, 3..5=end, 0xff=fish_combo" },
+    "fish_pond.kFishData": { "offset": "0x16e8", "note": "4 fish slot bytes (left, down, up, right)" },
+    "fish_pond.kHp": { "offset": "0x16ec" },
+    "fish_pond.kPoints": { "offset": "0x16f0" },
+    "fish_pond.kComboArrow": { "offset": "0x176e", "note": "0=left, 1=up, 2=right, 3=down" },
+    "timing_track.kData": { "offset": "0x24", "note": "pointer to track byte array" },
+    "timing_track.kHitbox": { "offset": "0x30", "note": "pointer to hitbox struct (first i32 is width)" },
+    "stone_quarry.kRightTracks": { "offset": "0xf94", "note": "5 wiggler tracks handled by VK_RIGHT" },
+    "stone_quarry.kLeftTracks": { "offset": "0xfa8", "note": "5 wiggler tracks handled by VK_LEFT" },
+    "stone_quarry.kHp": { "offset": "0xfbc" },
+    "stone_quarry.kPoints": { "offset": "0xfc0" },
+    "stone_quarry.kComboBonus": { "offset": "0xfc4" },
+    "saw_mill.kLeftPaddle": { "offset": "0x9bc" },
+    "saw_mill.kRightPaddle": { "offset": "0x9c0" },
+    "saw_mill.kHp": { "offset": "0x9c4" },
+    "saw_mill.kPoints": { "offset": "0x9c8" },
+    "saw_mill.kCombo": { "offset": "0x9cc" },
+    "shooting_range.kRightTracks": { "offset": "0x8ac", "note": "3 tracks (chicken/bat/rooster) handled by VK_RIGHT" },
+    "shooting_range.kLeftTracks": { "offset": "0x8b8", "note": "3 tracks (chicken/bat/rooster) handled by VK_LEFT" },
+    "shooting_range.kHp": { "offset": "0x8c4" },
+    "shooting_range.kPoints": { "offset": "0x8c8" },
+    "shooting_range.kAmmo": { "offset": "0x908" },
+    "minigame_points.kArrowList": { "offset": "0xfc", "note": "arrow widget list pointer" },
+    "minigame_arrow.kVisible": { "offset": "0x18", "note": "bool: arrow button is visible" }
   },
   "constants": {
     "moving_object.kRestingState": {
@@ -938,6 +985,7 @@
     "game_action.kRest": {
       "value": "1",
       "note": "What Function::kGameAction takes to send `rest` for the character and its companions."
-    }
+    },
+    "minigame_arrow.kStride": { "value": "0xf0", "note": "byte stride between the 8 arrow entries" }
   }
 }

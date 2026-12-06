@@ -1,0 +1,5 @@
+name = "Minigames"
+description = "Automates Miniland minigames (Stone Quarry, Saw Mill, Shooting Range, Fish Pond)."
+authors = ["@Shiryuu"]
+category = "farming"     # where it stands in the sidebar: combat, farming, utility or developer
+# default_enabled = true   # whether it is on until the player turns it off

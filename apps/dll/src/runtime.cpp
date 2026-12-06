@@ -61,6 +61,7 @@ Runtime::Runtime() {
     api::register_login_api(router_, game_);
     api::register_friends_api(router_, game_);
     api::register_packets_api(router_, packets_);
+    api::register_minigame_api(router_, game_);
 }
 
 void Runtime::run() {
