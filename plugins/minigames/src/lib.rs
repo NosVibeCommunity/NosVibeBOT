@@ -3,9 +3,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use nosvibebot_plugin_api::{
-    Call, Character, Host, Plugin, Result, Value, async_trait, bail, dll,
-    game::ClientStatus,
-    gamefiles::CatalogKind,
+    Call, Character, Host, Plugin, Result, Value, async_trait, bail, dll, game::ClientStatus, gamefiles::CatalogKind,
 };
 use serde::{Deserialize, Serialize};
 
@@ -41,21 +39,10 @@ const BTN_STOP_MINIGAME: (i32, i32) = (55, 81);
 const BTN_FAILED_TRY_AGAIN: (i32, i32) = (-129, 50);
 
 // 8 Miniland minigame arrow offsets clockwise from top, relative to client window center.
-const ARROW_OFFSETS: [(i32, i32); 8] = [
-    (0, -55),
-    (56, -32),
-    (78, -2),
-    (56, 54),
-    (0, 80),
-    (-57, 55),
-    (-77, 0),
-    (-57, -58),
-];
+const ARROW_OFFSETS: [(i32, i32); 8] = [(0, -55), (56, -32), (78, -2), (56, 54), (0, 80), (-57, 55), (-77, 0), (-57, -58)];
 
 pub fn plugin() -> impl Plugin {
-    MinigamesPlugin {
-        states: Arc::new(Mutex::new(HashMap::new())),
-    }
+    MinigamesPlugin { states: Arc::new(Mutex::new(HashMap::new())) }
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -215,10 +202,10 @@ fn resolve_character(call: &Call) -> Result<Character> {
     if let Some(character) = &call.character {
         return Ok(character.clone());
     }
-    if let Some(client_id) = call.params.get("clientId").and_then(|v| v.as_str()) {
-        if let Some(character) = call.host.character(client_id) {
-            return Ok(character);
-        }
+    if let Some(client_id) = call.params.get("clientId").and_then(|v| v.as_str())
+        && let Some(character) = call.host.character(client_id)
+    {
+        return Ok(character);
     }
     bail!("character is not in the game")
 }
@@ -233,21 +220,13 @@ async fn tap_key(character: &Character, vk: u16, hold_ms: u64) -> Result<()> {
 }
 
 async fn click_center_offset(character: &Character, (dx, dy): (i32, i32)) -> Result<()> {
-    character
-        .ask::<dll::minigame::SendMouse>(dll::minigame::MouseParams { kind: "move", dx, dy })
-        .await?;
+    character.ask::<dll::minigame::SendMouse>(dll::minigame::MouseParams { kind: "move", dx, dy }).await?;
     tokio::time::sleep(Duration::from_millis(70)).await;
-    character
-        .ask::<dll::minigame::SendMouse>(dll::minigame::MouseParams { kind: "down", dx, dy })
-        .await?;
+    character.ask::<dll::minigame::SendMouse>(dll::minigame::MouseParams { kind: "down", dx, dy }).await?;
     tokio::time::sleep(Duration::from_millis(70)).await;
-    character
-        .ask::<dll::minigame::SendMouse>(dll::minigame::MouseParams { kind: "up", dx, dy })
-        .await?;
+    character.ask::<dll::minigame::SendMouse>(dll::minigame::MouseParams { kind: "up", dx, dy }).await?;
     tokio::time::sleep(Duration::from_millis(30)).await;
-    let _ = character
-        .ask::<dll::minigame::SendMouse>(dll::minigame::MouseParams { kind: "reset", dx: 0, dy: 0 })
-        .await;
+    let _ = character.ask::<dll::minigame::SendMouse>(dll::minigame::MouseParams { kind: "reset", dx: 0, dy: 0 }).await;
     Ok(())
 }
 
@@ -264,21 +243,17 @@ async fn find_production_coupon_vnum(character: &Character) -> Option<u32> {
     }
 
     // 2. Match limited/event variants by catalog icon and name in the client's language.
-    if let Ok(entries) = character
-        .host()
-        .search(character.client_id(), CatalogKind::Item, VNUM_PRODUCTION_COUPON.to_string())
-        .await
+    if let Ok(entries) = character.host().search(character.client_id(), CatalogKind::Item, VNUM_PRODUCTION_COUPON.to_string()).await
+        && let Some(base) = entries.into_iter().find(|e| e.vnum == VNUM_PRODUCTION_COUPON)
     {
-        if let Some(base) = entries.into_iter().find(|e| e.vnum == VNUM_PRODUCTION_COUPON) {
-            for bag in &bags {
-                if let Some(item) = bag.items.iter().find(|i| {
-                    i.quantity > 0
-                        && ((base.icon != 0 && i.icon == base.icon)
-                            || i.name.eq_ignore_ascii_case(&base.name)
-                            || i.name.starts_with(&base.name))
-                }) {
-                    return Some(item.vnum);
-                }
+        for bag in &bags {
+            if let Some(item) = bag.items.iter().find(|i| {
+                i.quantity > 0
+                    && ((base.icon != 0 && i.icon == base.icon)
+                        || i.name.eq_ignore_ascii_case(&base.name)
+                        || i.name.starts_with(&base.name))
+            }) {
+                return Some(item.vnum);
             }
         }
     }
@@ -289,25 +264,17 @@ async fn find_production_coupon_vnum(character: &Character) -> Option<u32> {
 async fn wait_for_round_reset(character: &Character, human_time: bool) {
     for _ in 0..18 {
         tokio::time::sleep(Duration::from_millis(150)).await;
-        if let Ok(s) = character
-            .ask::<dll::minigame::GetState>(dll::minigame::GetStateParams { human_time })
-            .await
+        if let Ok(s) = character.ask::<dll::minigame::GetState>(dll::minigame::GetStateParams { human_time }).await
+            && (!s.visible || s.status == STATUS_PLAYING || s.points == 0)
         {
-            if !s.visible || s.status == STATUS_PLAYING || s.points == 0 {
-                break;
-            }
+            break;
         }
     }
 }
 
 impl MinigamesPlugin {
     fn is_running(&self, client_id: &str) -> bool {
-        self.states
-            .lock()
-            .unwrap()
-            .get(client_id)
-            .map(|s| s.running)
-            .unwrap_or(false)
+        self.states.lock().unwrap().get(client_id).map(|s| s.running).unwrap_or(false)
     }
 
     fn build_overview(&self, host: &Host) -> Vec<LiveSnapshot> {
@@ -393,10 +360,8 @@ impl MinigamesPlugin {
             tokio::time::sleep(Duration::from_millis(1200)).await;
         }
 
-        let mut points = character
-            .ask::<dll::minigame::GetState>(dll::minigame::GetStateParams { human_time: cfg.human_time })
-            .await?
-            .production_points;
+        let mut points =
+            character.ask::<dll::minigame::GetState>(dll::minigame::GetStateParams { human_time: cfg.human_time }).await?.production_points;
 
         for _ in 0..5 {
             if !self.is_running(client_id) {
@@ -410,11 +375,7 @@ impl MinigamesPlugin {
                 break;
             };
 
-            self.set_phase(
-                character,
-                client_id,
-                format!("Using Production Coupon ({points}/{MAX_PRODUCTION_POINTS})..."),
-            );
+            self.set_phase(character, client_id, format!("Using Production Coupon ({points}/{MAX_PRODUCTION_POINTS})..."));
 
             if let Err(e) = character.use_item(vnum).await {
                 if points >= 100 {
@@ -456,32 +417,26 @@ impl MinigamesPlugin {
         }
 
         // Re-enter the minigame if we exited to Miniland.
-        let fresh = character
-            .ask::<dll::minigame::GetState>(dll::minigame::GetStateParams { human_time: cfg.human_time })
-            .await?;
+        let fresh = character.ask::<dll::minigame::GetState>(dll::minigame::GetStateParams { human_time: cfg.human_time }).await?;
 
-        if !fresh.visible && fresh.arrow_mask != 0 {
-            if let Some(idx) = (0..8u8).find(|i| (fresh.arrow_mask & (1 << i)) != 0) {
-                self.set_phase(character, client_id, "Re-entering minigame...");
-                let (ax, ay) = ARROW_OFFSETS[idx as usize];
-                click_center_offset(character, (ax, ay)).await?;
-                tokio::time::sleep(Duration::from_millis(500)).await;
-                click_center_offset(character, (ax, ay + 40)).await?;
-                tokio::time::sleep(Duration::from_millis(500)).await;
-                click_center_offset(character, BTN_START_MINIGAME).await?;
-                tokio::time::sleep(Duration::from_millis(1000)).await;
-            }
+        if !fresh.visible
+            && fresh.arrow_mask != 0
+            && let Some(idx) = (0..8u8).find(|i| (fresh.arrow_mask & (1 << i)) != 0)
+        {
+            self.set_phase(character, client_id, "Re-entering minigame...");
+            let (ax, ay) = ARROW_OFFSETS[idx as usize];
+            click_center_offset(character, (ax, ay)).await?;
+            tokio::time::sleep(Duration::from_millis(500)).await;
+            click_center_offset(character, (ax, ay + 40)).await?;
+            tokio::time::sleep(Duration::from_millis(500)).await;
+            click_center_offset(character, BTN_START_MINIGAME).await?;
+            tokio::time::sleep(Duration::from_millis(1000)).await;
         }
 
         Ok(true)
     }
 
-    async fn collect_reward_and_restart(
-        &self,
-        character: &Character,
-        client_id: &str,
-        cfg: &Config,
-    ) -> Result<()> {
+    async fn collect_reward_and_restart(&self, character: &Character, client_id: &str, cfg: &Config) -> Result<()> {
         self.set_phase(character, client_id, format!("Collecting Level {} reward...", cfg.level));
         tokio::time::sleep(Duration::from_millis(1100)).await;
         if !self.is_running(client_id) {
@@ -523,14 +478,11 @@ impl MinigamesPlugin {
             return Ok(());
         }
 
-        if let Ok(fresh) = character
-            .ask::<dll::minigame::GetState>(dll::minigame::GetStateParams { human_time: cfg.human_time })
-            .await
+        if let Ok(fresh) = character.ask::<dll::minigame::GetState>(dll::minigame::GetStateParams { human_time: cfg.human_time }).await
+            && fresh.production_points < 100
         {
-            if fresh.production_points < 100 {
-                let _ = self.refill_production_points(character, client_id, cfg, true).await?;
-                return Ok(());
-            }
+            let _ = self.refill_production_points(character, client_id, cfg, true).await?;
+            return Ok(());
         }
 
         self.set_phase(character, client_id, "Starting next round...");
@@ -563,14 +515,11 @@ impl MinigamesPlugin {
             return Ok(());
         }
 
-        if let Ok(fresh) = character
-            .ask::<dll::minigame::GetState>(dll::minigame::GetStateParams { human_time: cfg.human_time })
-            .await
+        if let Ok(fresh) = character.ask::<dll::minigame::GetState>(dll::minigame::GetStateParams { human_time: cfg.human_time }).await
+            && fresh.production_points < 100
         {
-            if fresh.production_points < 100 {
-                let _ = self.refill_production_points(character, client_id, cfg, true).await?;
-                return Ok(());
-            }
+            let _ = self.refill_production_points(character, client_id, cfg, true).await?;
+            return Ok(());
         }
 
         click_center_offset(character, BTN_FAILED_TRY_AGAIN).await?;
@@ -621,10 +570,7 @@ impl Plugin for MinigamesPlugin {
                 continue;
             }
 
-            let state = match character
-                .ask::<dll::minigame::GetState>(dll::minigame::GetStateParams { human_time: cfg.human_time })
-                .await
-            {
+            let state = match character.ask::<dll::minigame::GetState>(dll::minigame::GetStateParams { human_time: cfg.human_time }).await {
                 Ok(s) => s,
                 Err(e) => {
                     let snap = {
@@ -690,10 +636,7 @@ impl Plugin for MinigamesPlugin {
                     }
                 }
                 if state.production_points < 100 {
-                    let ok = self
-                        .refill_production_points(&character, &client_id, &cfg, false)
-                        .await
-                        .unwrap_or(false);
+                    let ok = self.refill_production_points(&character, &client_id, &cfg, false).await.unwrap_or(false);
                     if !ok {
                         continue;
                     }
@@ -756,8 +699,7 @@ impl Plugin for MinigamesPlugin {
                                             450
                                         };
                                         let _ = tap_key(&character, vk, hold).await;
-                                        tokio::time::sleep(Duration::from_millis(if cfg.human_time { 250 } else { 50 }))
-                                            .await;
+                                        tokio::time::sleep(Duration::from_millis(if cfg.human_time { 250 } else { 50 })).await;
                                         continue;
                                     }
                                 }
@@ -777,24 +719,18 @@ impl Plugin for MinigamesPlugin {
                                 continue;
                             }
                         }
-                        KIND_SHOOTING_RANGE if state.status == STATUS_PLAYING => {
-                            if state.suggested_key != 0 {
-                                let cooldown = if state.suggested_key == VK_UP { 5 } else { 10 };
-                                let _ = tap_key(&character, state.suggested_key, 2).await;
-                                tokio::time::sleep(Duration::from_millis(cooldown)).await;
-                                continue;
-                            }
+                        KIND_SHOOTING_RANGE if state.status == STATUS_PLAYING && state.suggested_key != 0 => {
+                            let cooldown = if state.suggested_key == VK_UP { 5 } else { 10 };
+                            let _ = tap_key(&character, state.suggested_key, 2).await;
+                            tokio::time::sleep(Duration::from_millis(cooldown)).await;
+                            continue;
                         }
                         _ => {}
                     }
                 }
             }
 
-            let tick_ms = if matched && state.status == STATUS_PLAYING && state.kind != KIND_FISH_POND {
-                5
-            } else {
-                15
-            };
+            let tick_ms = if matched && state.status == STATUS_PLAYING && state.kind != KIND_FISH_POND { 5 } else { 15 };
             tokio::time::sleep(Duration::from_millis(tick_ms)).await;
         }
     }
@@ -940,26 +876,11 @@ mod tests {
         assert_eq!(cfg["config"]["useProductionCoupon"], true);
         assert_eq!(cfg["config"]["useRewardCoupon"], true);
 
-        let started = p
-            .call(Call {
-                host: host.clone(),
-                character: None,
-                method: "start".into(),
-                params: json!({ "clientId": "c" }),
-            })
-            .await
-            .unwrap();
+        let started =
+            p.call(Call { host: host.clone(), character: None, method: "start".into(), params: json!({ "clientId": "c" }) }).await.unwrap();
         assert_eq!(started["running"], true);
 
-        let overview = p
-            .call(Call {
-                host: host.clone(),
-                character: None,
-                method: "overview".into(),
-                params: Value::Null,
-            })
-            .await
-            .unwrap();
+        let overview = p.call(Call { host: host.clone(), character: None, method: "overview".into(), params: Value::Null }).await.unwrap();
         assert_eq!(overview.as_array().unwrap().len(), 1);
         assert_eq!(overview[0]["running"], true);
     }

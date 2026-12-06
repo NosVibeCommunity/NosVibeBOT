@@ -169,24 +169,16 @@ function Tab({ client }: CharacterProps) {
               disabled={cfg.unlimited}
               className={styles.roundsInput}
               value={cfg.targetRounds}
-              onChange={(e) =>
-                runCmd('set_config', { ...cfg, targetRounds: Math.max(1, Number(e.target.value) || 1) })
-              }
+              onChange={(e) => runCmd('set_config', { ...cfg, targetRounds: Math.max(1, Number(e.target.value) || 1) })}
             />
           </label>
           <label className={styles.row}>
             <span>Play until out of points (Max)</span>
-            <Switch
-              checked={cfg.unlimited}
-              onChange={(e) => runCmd('set_config', { ...cfg, unlimited: e.target.checked })}
-            />
+            <Switch checked={cfg.unlimited} onChange={(e) => runCmd('set_config', { ...cfg, unlimited: e.target.checked })} />
           </label>
           <label className={styles.row}>
             <span>Human timing</span>
-            <Switch
-              checked={cfg.humanTime}
-              onChange={(e) => runCmd('set_config', { ...cfg, humanTime: e.target.checked })}
-            />
+            <Switch checked={cfg.humanTime} onChange={(e) => runCmd('set_config', { ...cfg, humanTime: e.target.checked })} />
           </label>
           <label className={styles.row}>
             <span>Use Production Coupon (refill to 2000)</span>
@@ -197,10 +189,7 @@ function Tab({ client }: CharacterProps) {
           </label>
           <label className={styles.row}>
             <span>Use Reward Coupon (2x reward)</span>
-            <Switch
-              checked={cfg.useRewardCoupon}
-              onChange={(e) => runCmd('set_config', { ...cfg, useRewardCoupon: e.target.checked })}
-            />
+            <Switch checked={cfg.useRewardCoupon} onChange={(e) => runCmd('set_config', { ...cfg, useRewardCoupon: e.target.checked })} />
           </label>
         </section>
 
