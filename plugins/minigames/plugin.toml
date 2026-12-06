@@ -1,0 +1,5 @@
+name = "Minigames"
+description = "Miniland minigame helper (Fish Pond MVP)."
+authors = ["@Shiryuu"]
+# category = "farming"     # where it stands in the sidebar: combat, farming, utility or developer
+# default_enabled = true   # whether it is on until the player turns it off

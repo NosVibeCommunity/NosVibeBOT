@@ -51,6 +51,7 @@ using CharacterSlots = std::uint8_t;  // the first byte of character_select::kSl
 using SlotButtons = std::array<std::uint32_t, character_select::kSlotCount>;
 using ServerRows = std::array<std::int16_t, 50>;
 using ChannelRows = std::array<std::int16_t, 20>;
+using FishSlots = std::array<std::uint8_t, 4>;
 
 // ---------------------------------------------------------------------------
 // The entries of layout.def, numbered.

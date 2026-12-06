@@ -9,3 +9,4 @@ license.workspace = true
 [dependencies]
 nosvibebot-plugin-api = { path = "../../crates/plugin-api" }
 nosvibebot-plugin-damage-meter = { path = "../damage-meter" }
+nosvibebot-plugin-minigames = { path = "../minigames" }

@@ -59,6 +59,8 @@ NOSVIBEBOT_GLOBAL(kLoginScreen)      // -> TNTLoginWidget: the login screen, whi
 NOSVIBEBOT_GLOBAL(kFriendList)       // -> TBuddyWidget: the friend list
 NOSVIBEBOT_GLOBAL(kLanguage)         // -> the number of the client's language (a byte), an index into kLanguageCodes
 NOSVIBEBOT_GLOBAL(kLanguageCodes)    // -> an array of AnsiStrings, the language codes: "UK", "DE", "FR", ...
+NOSVIBEBOT_GLOBAL(kMiniGameManager)  //  -> TMiniGameManager
+NOSVIBEBOT_GLOBAL(kMiniGamePoints)   // -> production points widget
 
 // ---------------------------------------------------------------------------
 // Functions. All use Delphi's `register` convention: arguments in EAX, EDX, ECX, further
@@ -126,6 +128,7 @@ NOSVIBEBOT_CLASS(kServerSelect)
 NOSVIBEBOT_CLASS(kNetworkClient)  // what Global::kNetwork holds
 NOSVIBEBOT_CLASS(kServerList)
 NOSVIBEBOT_CLASS(kFriendList)
+NOSVIBEBOT_CLASS(kMiniGameManager)
 
 // ---------------------------------------------------------------------------
 // Fields and constants, grouped by the object they belong to. Which handler of the game
@@ -387,6 +390,23 @@ NOSVIBEBOT_FIELD(friend_entry, kRelation, std::int32_t, kUntracked)
 
 // game_action: the numbers Function::kGameAction takes.
 NOSVIBEBOT_CONSTANT(game_action, kRest, std::uint32_t)  // `rest` for the character and its companions
+
+// minigame_manager
+NOSVIBEBOT_FIELD(minigame_manager, kCurrent, Pointer, kMiniGameManager)
+NOSVIBEBOT_FIELD(minigame_manager, kCurrentType, std::uint8_t, kMiniGameManager)
+NOSVIBEBOT_FIELD(minigame_manager, kDurability, Pointer, kMiniGameManager)
+
+// minigame_points
+NOSVIBEBOT_FIELD(minigame_points, kProductionPoints, std::int32_t, kUntracked)
+
+// minigame_common (kVisible to istniejące widget::kVisible = 0x18)
+NOSVIBEBOT_FIELD(minigame_common, kStatus, std::int32_t, kUntracked)
+
+// fish_pond
+NOSVIBEBOT_FIELD(fish_pond, kFishData, FishSlots, kUntracked)
+NOSVIBEBOT_FIELD(fish_pond, kHp, std::uint8_t, kUntracked)
+NOSVIBEBOT_FIELD(fish_pond, kPoints, std::uint16_t, kUntracked)
+NOSVIBEBOT_FIELD(fish_pond, kComboArrow, std::uint8_t, kUntracked)
 
 #undef NOSVIBEBOT_GLOBAL
 #undef NOSVIBEBOT_FUNCTION

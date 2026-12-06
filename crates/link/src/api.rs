@@ -522,3 +522,65 @@ pub mod friends {
         type Output = ();
     }
 }
+
+    /// Miniland minigames state and keyboard input.
+    pub mod minigame {
+        use super::*;
+
+        #[derive(Debug, Clone, Deserialize, Serialize)]
+        #[serde(rename_all = "camelCase")]
+        pub struct FishPondState {
+            pub fish_data: [u8; 4],
+            pub hp: u8,
+            pub points: u16,
+            pub combo_arrow: u8,
+        }
+
+        #[derive(Debug, Clone, Deserialize, Serialize)]
+        #[serde(rename_all = "camelCase")]
+        pub struct MinigameState {
+            pub visible: bool,
+            pub kind: u8,
+            pub status: i32,
+            pub production_points: i32,
+            #[serde(default)]
+            pub fish_pond: Option<FishPondState>,
+        }
+
+        pub struct GetState;
+
+        impl Method for GetState {
+            const NAME: &'static str = "minigame.state";
+            type Params = ();
+            type Output = MinigameState;
+        }
+
+        #[derive(Debug, Serialize)]
+        pub struct KeyParams {
+            pub vk: u16,
+            pub down: bool,
+        }
+
+        pub struct SendKey;
+
+        impl Method for SendKey {
+            const NAME: &'static str = "minigame.key";
+            type Params = KeyParams;
+            type Output = ();
+        }
+
+        #[derive(Debug, Serialize)]
+    pub struct MouseParams {
+        pub kind: &'static str,
+        pub dx: i32,
+        pub dy: i32,
+    }
+
+    pub struct SendMouse;
+
+    impl Method for SendMouse {
+        const NAME: &'static str = "minigame.mouse";
+        type Params = MouseParams;
+        type Output = ();
+    }
+}
