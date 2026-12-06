@@ -3,16 +3,22 @@ import { Button, Empty, Field, Notice, Select, Switch, Toolbar } from '@nosvibeb
 import { useEffect, useState } from 'react'
 import styles from './styles.module.css'
 
+type GameChoice = 'auto' | 'stone_quarry' | 'saw_mill' | 'shooting_range' | 'fish_pond'
+
 interface Config {
+  game: GameChoice
   level: number
   targetRounds: number
   unlimited: boolean
   humanTime: boolean
+  useProductionCoupon: boolean
+  useRewardCoupon: boolean
 }
 
 interface LiveSnapshot {
   clientId: string
   characterName: string
+  activeGame: string
   running: boolean
   phase: string
   visible: boolean
@@ -27,7 +33,23 @@ interface LiveSnapshot {
   lastError?: string
 }
 
-const DEFAULT_CONFIG: Config = { level: 5, targetRounds: 20, unlimited: false, humanTime: false }
+const DEFAULT_CONFIG: Config = {
+  game: 'auto',
+  level: 5,
+  targetRounds: 20,
+  unlimited: false,
+  humanTime: false,
+  useProductionCoupon: false,
+  useRewardCoupon: false,
+}
+
+const GAME_OPTIONS: { value: GameChoice; label: string }[] = [
+  { value: 'auto', label: 'Auto-detect' },
+  { value: 'stone_quarry', label: 'Stone Quarry' },
+  { value: 'saw_mill', label: 'Saw Mill' },
+  { value: 'shooting_range', label: 'Shooting Range' },
+  { value: 'fish_pond', label: 'Fish Pond' },
+]
 
 function Mark({ client }: CharacterProps) {
   const plugin = usePlugin()
@@ -95,7 +117,7 @@ function Tab({ client }: CharacterProps) {
       <Toolbar
         end={
           <Button tone={snap?.running ? 'stop' : 'go'} onClick={() => runCmd(snap?.running ? 'stop' : 'start')}>
-            {snap?.running ? 'Stop Fish Pond' : 'Start Fish Pond'}
+            {snap?.running ? 'Stop' : 'Start'}
           </Button>
         }
       >
@@ -109,6 +131,20 @@ function Tab({ client }: CharacterProps) {
       <div className={styles.grid}>
         <section className={styles.card}>
           <h4>Settings</h4>
+          <label className={styles.row}>
+            <span>Minigame</span>
+            <Select
+              value={cfg.game}
+              onChange={(e) => runCmd('set_config', { ...cfg, game: e.target.value as GameChoice })}
+              aria-label="Minigame"
+            >
+              {GAME_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </Select>
+          </label>
           <label className={styles.row}>
             <span>Reward level</span>
             <Select
@@ -152,10 +188,28 @@ function Tab({ client }: CharacterProps) {
               onChange={(e) => runCmd('set_config', { ...cfg, humanTime: e.target.checked })}
             />
           </label>
+          <label className={styles.row}>
+            <span>Use Production Coupon (refill to 2000)</span>
+            <Switch
+              checked={cfg.useProductionCoupon}
+              onChange={(e) => runCmd('set_config', { ...cfg, useProductionCoupon: e.target.checked })}
+            />
+          </label>
+          <label className={styles.row}>
+            <span>Use Reward Coupon (2x reward)</span>
+            <Switch
+              checked={cfg.useRewardCoupon}
+              onChange={(e) => runCmd('set_config', { ...cfg, useRewardCoupon: e.target.checked })}
+            />
+          </label>
         </section>
 
         <section className={styles.card}>
           <h4>Live state</h4>
+          <div className={styles.row}>
+            <span>Game</span>
+            <strong>{snap?.activeGame || 'None'}</strong>
+          </div>
           <div className={styles.row}>
             <span>Points</span>
             <strong>
@@ -250,6 +304,7 @@ function Page() {
           <thead>
             <tr>
               <th>Character</th>
+              <th>Game</th>
               <th>Status</th>
               <th>Points</th>
               <th>Rounds</th>
@@ -262,6 +317,7 @@ function Page() {
             {rows.map((row) => (
               <tr key={row.clientId}>
                 <th scope="row">{row.characterName}</th>
+                <td>{row.activeGame || 'None'}</td>
                 <td>{row.phase || 'Idle'}</td>
                 <td className={styles.mono}>
                   {row.points} / {row.requiredPoints}

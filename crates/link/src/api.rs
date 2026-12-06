@@ -523,53 +523,69 @@ pub mod friends {
     }
 }
 
-    /// Miniland minigames state and keyboard input.
-    pub mod minigame {
-        use super::*;
+/// Miniland minigames state and background input.
+pub mod minigame {
+    use super::*;
 
-        #[derive(Debug, Clone, Deserialize, Serialize)]
-        #[serde(rename_all = "camelCase")]
-        pub struct FishPondState {
-            pub fish_data: [u8; 4],
-            pub hp: u8,
-            pub points: u16,
-            pub combo_arrow: u8,
-        }
+    #[derive(Debug, Default, Serialize)]
+    #[serde(rename_all = "camelCase")]
+    pub struct GetStateParams {
+        pub human_time: bool,
+    }
 
-        #[derive(Debug, Clone, Deserialize, Serialize)]
-        #[serde(rename_all = "camelCase")]
-        pub struct MinigameState {
-            pub visible: bool,
-            pub kind: u8,
-            pub status: i32,
-            pub production_points: i32,
-            #[serde(default)]
-            pub fish_pond: Option<FishPondState>,
-        }
+    #[derive(Debug, Clone, Deserialize, Serialize)]
+    #[serde(rename_all = "camelCase")]
+    pub struct FishPondState {
+        pub fish_data: [u8; 4],
+        pub combo_arrow: u8,
+    }
 
-        pub struct GetState;
+    #[derive(Debug, Clone, Deserialize, Serialize)]
+    #[serde(rename_all = "camelCase")]
+    pub struct MinigameState {
+        pub visible: bool,
+        pub kind: u8,
+        pub status: i32,
+        pub production_points: i32,
+        #[serde(default)]
+        pub points: u16,
+        #[serde(default)]
+        pub hp: u8,
+        #[serde(default)]
+        pub combo: u8,
+        #[serde(default)]
+        pub ammo: u8,
+        #[serde(default)]
+        pub suggested_key: u16,
+        #[serde(default)]
+        pub fish_pond: Option<FishPondState>,
+        #[serde(default)]
+        pub arrow_mask: u8,
+    }
 
-        impl Method for GetState {
-            const NAME: &'static str = "minigame.state";
-            type Params = ();
-            type Output = MinigameState;
-        }
+    pub struct GetState;
 
-        #[derive(Debug, Serialize)]
-        pub struct KeyParams {
-            pub vk: u16,
-            pub down: bool,
-        }
+    impl Method for GetState {
+        const NAME: &'static str = "minigame.state";
+        type Params = GetStateParams;
+        type Output = MinigameState;
+    }
 
-        pub struct SendKey;
+    #[derive(Debug, Serialize)]
+    pub struct KeyParams {
+        pub vk: u16,
+        pub down: bool,
+    }
 
-        impl Method for SendKey {
-            const NAME: &'static str = "minigame.key";
-            type Params = KeyParams;
-            type Output = ();
-        }
+    pub struct SendKey;
 
-        #[derive(Debug, Serialize)]
+    impl Method for SendKey {
+        const NAME: &'static str = "minigame.key";
+        type Params = KeyParams;
+        type Output = ();
+    }
+
+    #[derive(Debug, Serialize)]
     pub struct MouseParams {
         pub kind: &'static str,
         pub dx: i32,

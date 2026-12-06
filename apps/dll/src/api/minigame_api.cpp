@@ -5,8 +5,9 @@
 namespace nosvibebot::api {
 
 void register_minigame_api(Router& router, game::GameClient& game) {
-    router.add("minigame.state", [&game](const nlohmann::json&) {
-        const auto state = game::read_minigame(game.layout());
+    router.add("minigame.state", [&game](const nlohmann::json& params) {
+        const bool human_time = params.is_object() && params.value("humanTime", false);
+        const auto state = game::read_minigame(game.layout(), human_time);
         if (!state) throw Error(ErrorCode::kUnavailable, "minigame manager not ready");
 
         nlohmann::json out = {
@@ -14,12 +15,16 @@ void register_minigame_api(Router& router, game::GameClient& game) {
             {"kind", state->kind},
             {"status", state->status},
             {"productionPoints", state->production_points},
+            {"points", state->points},
+            {"hp", state->hp},
+            {"combo", state->combo},
+            {"ammo", state->ammo},
+            {"suggestedKey", state->suggested_key},
+            {"arrowMask", state->arrow_mask},
         };
         if (state->fish_pond) {
             out["fishPond"] = {
                 {"fishData", state->fish_pond->fish_data},
-                {"hp", state->fish_pond->hp},
-                {"points", state->fish_pond->points},
                 {"comboArrow", state->fish_pond->combo_arrow},
             };
         }
