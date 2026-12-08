@@ -52,13 +52,7 @@ function useNow(ticking: boolean): number {
   return now
 }
 
-function CharacterSettingsPanel({
-  row,
-  onSave,
-}: {
-  row: RowSnapshot
-  onSave: (cfg: Config) => void
-}) {
+function CharacterSettingsPanel({ row, onSave }: { row: RowSnapshot; onSave: (cfg: Config) => void }) {
   const cfg = row.config
   const patch = (next: Partial<Config>) => onSave({ ...cfg, ...next })
 
@@ -66,9 +60,7 @@ function CharacterSettingsPanel({
     <div className={styles.panel}>
       {row.lastError && <Notice tone="bad">{row.lastError}</Notice>}
       {!row.spReady && !row.running && (
-        <Notice tone="bad">
-          Fishing Specialist Card skills (Cast / Reel) are not active on this character.
-        </Notice>
+        <Notice tone="bad">Fishing Specialist Card skills (Cast / Reel) are not active on this character.</Notice>
       )}
 
       <div className={styles.grid}>
@@ -76,24 +68,15 @@ function CharacterSettingsPanel({
           <h4>Fishing SP skills</h4>
           <label className={styles.row}>
             <span>Fishing Line buff (Lv 25+)</span>
-            <Switch
-              checked={cfg.useFishLine}
-              onChange={(e) => patch({ useFishLine: e.target.checked })}
-            />
+            <Switch checked={cfg.useFishLine} onChange={(e) => patch({ useFishLine: e.target.checked })} />
           </label>
           <label className={styles.row}>
             <span>EXP buff (Lv 25–49)</span>
-            <Switch
-              checked={cfg.useExpBuff}
-              onChange={(e) => patch({ useExpBuff: e.target.checked })}
-            />
+            <Switch checked={cfg.useExpBuff} onChange={(e) => patch({ useExpBuff: e.target.checked })} />
           </label>
           <label className={styles.row}>
             <span>Auto-craft bait (Make Bait)</span>
-            <Switch
-              checked={cfg.autoCraftBait}
-              onChange={(e) => patch({ autoCraftBait: e.target.checked })}
-            />
+            <Switch checked={cfg.autoCraftBait} onChange={(e) => patch({ autoCraftBait: e.target.checked })} />
           </label>
           <label className={styles.row}>
             <span>Craft bait proactively when off cooldown</span>
@@ -105,10 +88,7 @@ function CharacterSettingsPanel({
           </label>
           <label className={styles.row}>
             <span>Use Pro Bait (Lv 45+)</span>
-            <Switch
-              checked={cfg.useProBait}
-              onChange={(e) => patch({ useProBait: e.target.checked })}
-            />
+            <Switch checked={cfg.useProBait} onChange={(e) => patch({ useProBait: e.target.checked })} />
           </label>
         </section>
 
@@ -124,9 +104,7 @@ function CharacterSettingsPanel({
               mono
               className={styles.numInput}
               value={cfg.reactionDelayMs}
-              onChange={(e) =>
-                patch({ reactionDelayMs: Math.max(200, Number(e.target.value) || 1000) })
-              }
+              onChange={(e) => patch({ reactionDelayMs: Math.max(200, Number(e.target.value) || 1000) })}
             />
           </label>
           <label className={styles.row}>
@@ -139,17 +117,12 @@ function CharacterSettingsPanel({
               mono
               className={styles.numInput}
               value={cfg.skillDelayMs}
-              onChange={(e) =>
-                patch({ skillDelayMs: Math.max(500, Number(e.target.value) || 2000) })
-              }
+              onChange={(e) => patch({ skillDelayMs: Math.max(500, Number(e.target.value) || 2000) })}
             />
           </label>
           <label className={styles.row}>
             <span>Stop on teleport or map change</span>
-            <Switch
-              checked={cfg.stopOnMoveOrTp}
-              onChange={(e) => patch({ stopOnMoveOrTp: e.target.checked })}
-            />
+            <Switch checked={cfg.stopOnMoveOrTp} onChange={(e) => patch({ stopOnMoveOrTp: e.target.checked })} />
           </label>
           <div className={styles.row}>
             <span>Bait in bag (vnum 2614)</span>
@@ -190,8 +163,7 @@ function Page() {
 
   usePluginEvents<RowSnapshot[]>({}, show)
 
-  const run = (method: string, params?: unknown) =>
-    plugin.call<RowSnapshot[]>(method, params).then(show, (e: Error) => setError(e.message))
+  const run = (method: string, params?: unknown) => plugin.call<RowSnapshot[]>(method, params).then(show, (e: Error) => setError(e.message))
 
   const rows = state?.rows
   const addedRows = rows?.filter((r) => r.config.added) ?? []
@@ -201,9 +173,7 @@ function Page() {
   if (rows === undefined) return null
 
   const availableToAdd = rows.filter((r) => !r.config.added)
-  const addId = availableToAdd.some((r) => r.clientId === selectedToAdd)
-    ? selectedToAdd
-    : (availableToAdd[0]?.clientId ?? '')
+  const addId = availableToAdd.some((r) => r.clientId === selectedToAdd) ? selectedToAdd : (availableToAdd[0]?.clientId ?? '')
   const runningCount = addedRows.filter((r) => r.running).length
 
   return (
@@ -216,18 +186,10 @@ function Page() {
             </Button>
             {addedRows.length > 0 && (
               <>
-                <Button
-                  tone="go"
-                  disabled={runningCount === addedRows.length}
-                  onClick={() => run('set_all_running', { running: true })}
-                >
+                <Button tone="go" disabled={runningCount === addedRows.length} onClick={() => run('set_all_running', { running: true })}>
                   Start all
                 </Button>
-                <Button
-                  tone="stop"
-                  disabled={runningCount === 0}
-                  onClick={() => run('set_all_running', { running: false })}
-                >
+                <Button tone="stop" disabled={runningCount === 0} onClick={() => run('set_all_running', { running: false })}>
                   Stop all
                 </Button>
               </>
@@ -237,11 +199,7 @@ function Page() {
       >
         {availableToAdd.length > 0 ? (
           <div className={styles.addRow}>
-            <Select
-              value={addId}
-              onChange={(e) => setSelectedToAdd(e.target.value)}
-              aria-label="Character to add"
-            >
+            <Select value={addId} onChange={(e) => setSelectedToAdd(e.target.value)} aria-label="Character to add">
               {availableToAdd.map((r) => (
                 <option key={r.clientId} value={r.clientId}>
                   {r.characterName} · {r.mapName}
@@ -261,9 +219,7 @@ function Page() {
           </div>
         ) : (
           <span className={styles.state} data-on={runningCount > 0 || undefined}>
-            {addedRows.length === 0
-              ? 'No connected characters'
-              : `${runningCount} of ${addedRows.length} fishing`}
+            {addedRows.length === 0 ? 'No connected characters' : `${runningCount} of ${addedRows.length} fishing`}
           </span>
         )}
       </Toolbar>
@@ -293,8 +249,7 @@ function Page() {
             <tbody>
               {addedRows.map((row) => {
                 const isOpen = expanded === row.clientId
-                const elapsed =
-                  row.elapsedMs + (row.running && state ? Math.max(0, now - state.at) : 0)
+                const elapsed = row.elapsedMs + (row.running && state ? Math.max(0, now - state.at) : 0)
                 return (
                   <Fragment key={row.clientId}>
                     <tr>
@@ -313,9 +268,7 @@ function Page() {
                       <td className={styles.mono}>{row.casts}</td>
                       <td className={styles.mono}>
                         {row.normalBites}
-                        {row.legendaryBites > 0 && (
-                          <span className={styles.legendary}> · ★ {row.legendaryBites}</span>
-                        )}
+                        {row.legendaryBites > 0 && <span className={styles.legendary}> · ★ {row.legendaryBites}</span>}
                       </td>
                       <td className={styles.mono}>{formatDuration(elapsed)}</td>
                       <td>
@@ -327,11 +280,7 @@ function Page() {
                           >
                             {row.running ? 'Stop' : 'Start'}
                           </Button>
-                          <Button
-                            small
-                            tone="line"
-                            onClick={() => setExpanded(isOpen ? null : row.clientId)}
-                          >
+                          <Button small tone="line" onClick={() => setExpanded(isOpen ? null : row.clientId)}>
                             {isOpen ? 'Hide' : 'Settings'}
                           </Button>
                           <Button
@@ -357,10 +306,7 @@ function Page() {
                     {isOpen && (
                       <tr>
                         <td colSpan={7} className={styles.panelCell}>
-                          <CharacterSettingsPanel
-                            row={row}
-                            onSave={(config) => run('set_config', { clientId: row.clientId, config })}
-                          />
+                          <CharacterSettingsPanel row={row} onSave={(config) => run('set_config', { clientId: row.clientId, config })} />
                         </td>
                       </tr>
                     )}
