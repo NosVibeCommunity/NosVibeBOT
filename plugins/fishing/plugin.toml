@@ -1,0 +1,5 @@
+name = "Fishing"
+description = "Automates Fishing SP casting, bait crafting, buffs and bite reeling."
+authors = ["@Shiryuu"]
+category = "farming"     # where it stands in the sidebar: combat, farming, utility or developer
+# default_enabled = true   # whether it is on until the player turns it off
