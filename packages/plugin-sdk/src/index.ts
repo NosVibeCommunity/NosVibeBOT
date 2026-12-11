@@ -18,6 +18,8 @@ export interface CharacterProps {
 export interface PluginUi {
   /** A page of its own, under Plugins in the sidebar. */
   page?: ComponentType
+  /** Content of the plugin's native window. */
+  window?: ComponentType<{ clientId?: string; contribution?: boolean }>
   /** A tab of every character's page. */
   characterTab?: {
     Tab: ComponentType<CharacterProps>
@@ -50,6 +52,8 @@ export interface Plugin {
    * the plugin said went wrong, or if it does not run.
    */
   call<T = unknown>(method: string, params?: unknown, about?: ClientInfo): Promise<T>
+  openWindow?(clientId: string, title: string, contribution: boolean): Promise<void>
+  pinWindow?(pinned: boolean): Promise<void>
 }
 
 /**

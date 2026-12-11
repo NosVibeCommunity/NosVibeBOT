@@ -46,6 +46,8 @@ const COMMANDS: &[&str] = &[
     "apply_update",
     "set_plugin_enabled",
     "plugin_call",
+    "open_mobbing_window",
+    "pin_mobbing_window",
     "answer_tool",
     "forget_tool",
     "tool_page",

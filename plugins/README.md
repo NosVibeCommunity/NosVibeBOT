@@ -7,6 +7,7 @@ Built-in parts of NosVibeBOT the player can turn off, one folder each. How to wr
 | Plugin | What it is |
 |---|---|
 | [`damage-meter`](damage-meter) | The damage of every character on the map, on a page |
+| [`mobbing`](mobbing) | Damage contribution per monster, with farming session stats |
 
 `_template-tab`, `_template-page` and `_template-background` are what a new plugin starts
 from, and `registry` is the generated list of plugins (`cargo xtask sync-plugins`).

@@ -150,6 +150,9 @@ export const commands = {
   toolPage: (id: string, connection: number) => ask<string>('tool_page', { id, connection }),
   /** Shows the page of a tool in a window of its own. */
   openToolWindow: (id: string) => ask<void>('open_tool_window', { id }),
+  openMobbingWindow: (clientId: string, title: string, contribution: boolean) =>
+    ask<void>('open_mobbing_window', { clientId, title, contribution }),
+  pinMobbingWindow: (pinned: boolean) => ask<void>('pin_mobbing_window', { pinned }),
 
   // ---- NosVibeBOT itself ----------------------------------------------------------------------------------
   about: () => ask<About>('about'),

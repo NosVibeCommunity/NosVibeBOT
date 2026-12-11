@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "mobbing-stats",
+  "description": "Internal Mobbing statistics and contribution windows.",
+  "windows": ["mobbing-stats", "mobbing-contribution"],
+  "permissions": ["allow-plugin-call", "allow-subscribe", "allow-unsubscribe", "allow-pin-mobbing-window", "core:window:allow-set-title"]
+}

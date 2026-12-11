@@ -1,0 +1,332 @@
+.page {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--gap);
+  overflow: auto;
+}
+
+.panel {
+  min-width: 0;
+  padding: 12px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+}
+
+.panel h2 {
+  margin: 0;
+  font: 600 18px var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.field,
+.gameLabel,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.legend {
+  flex-wrap: wrap;
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+}
+
+.page[data-detached] {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 16px;
+}
+
+.contribution {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.contribution .scroll {
+  overflow: auto;
+}
+
+.page > :global(.command),
+.footer {
+  flex-shrink: 0;
+}
+
+.page > :global(.command) {
+  margin: 0;
+}
+
+.page [aria-pressed='true'] {
+  border-color: var(--go);
+  color: var(--go);
+}
+
+.statsGrid {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+@media (min-width: 820px) {
+  .statsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.statsGrid:focus-visible,
+.scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+.panelHeading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.panelHeading small,
+.note,
+.values dt {
+  color: var(--muted);
+}
+
+.ratios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ratios > li,
+.toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.toggle {
+  flex: 1;
+  border: 0;
+  padding: 0;
+}
+
+.ratios > li b,
+.footer time {
+  white-space: nowrap;
+}
+
+.ratios .gameLabel,
+.values dt {
+  overflow-wrap: anywhere;
+}
+
+.experience h3 {
+  margin: 8px 0 4px;
+  font-size: 13px;
+}
+
+.values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.values dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.values :is(dt, dd):last-of-type {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.footer {
+  background: var(--panel);
+  padding: 8px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+}
+
+.footer > div {
+  margin: 0;
+}
+
+.dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 14px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.dialog h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.field select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.status,
+.field span,
+.table thead {
+  color: var(--muted);
+}
+
+.status[data-recording] {
+  color: var(--go);
+}
+
+.icon {
+  flex: none;
+  image-rendering: pixelated;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(th, td) {
+  padding: 8px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: right;
+}
+
+.table tr :first-child {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.table tbody th {
+  font-weight: 500;
+}
+
+.matrix {
+  font-size: 13px;
+}
+
+.matrix :is(th, td) {
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+.matrix tbody th > :global(.i),
+.matrix td > :global(.i),
+.legend :global(.i) {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  vertical-align: text-bottom;
+}
+
+.matrix tbody th > :global(.i) {
+  margin-inline-end: 4px;
+}
+
+.matrix td {
+  position: relative;
+  padding-inline-end: 26px;
+}
+
+.matrix td > :global(.i) {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.matrix thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 2;
+}
+
+.matrix tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: var(--panel);
+  z-index: 1;
+}
+
+.matrix tbody th:first-child {
+  max-width: 200px;
+  white-space: normal;
+}
+
+.matrix .gameLabel {
+  display: inline-flex;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.matrix thead tr > :first-child {
+  z-index: 3;
+}
+
+.matrix tr > [data-hit],
+.legend [data-hit] {
+  color: #f3deff;
+  background: #4a2d68;
+}
+
+.matrix [data-qualified],
+.legend [data-qualified] {
+  color: #e2f2ff;
+  background: #214777;
+}
+
+.defeated {
+  margin-inline-start: 6px;
+  color: var(--muted);
+}
