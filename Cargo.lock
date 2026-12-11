@@ -2444,11 +2444,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "nosvibebot-plugin-mobbing"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "nosvibebot-plugin-api",
+ "serde",
+ "tokio",
+]
+
+[[package]]
 name = "nosvibebot-plugin-registry"
 version = "0.1.0"
 dependencies = [
  "nosvibebot-plugin-api",
  "nosvibebot-plugin-damage-meter",
+ "nosvibebot-plugin-mobbing",
 ]
 
 [[package]]

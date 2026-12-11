@@ -90,6 +90,8 @@ pub fn handler() -> impl Fn(Invoke) -> bool + Send + Sync + 'static {
         app::apply_update,
         plugins::set_plugin_enabled,
         plugins::plugin_call,
+        plugins::open_mobbing_window,
+        plugins::pin_mobbing_window,
         tools::answer_tool,
         tools::forget_tool,
         tools::tool_page,
@@ -118,11 +120,13 @@ mod tests {
         let built: Vec<String> =
             listed.split(',').map(|name| name.trim().trim_matches('"').to_owned()).filter(|name| !name.is_empty()).collect();
         assert_eq!(built, handled, "build.rs lists the commands of commands/mod.rs, in the same order");
-        let capability: serde_json::Value = serde_json::from_str(include_str!("../../capabilities/default.json")).unwrap();
-        let allowed: Vec<&str> = capability["permissions"].as_array().unwrap().iter().filter_map(|p| p.as_str()).collect();
+        let capabilities = [include_str!("../../capabilities/default.json"), include_str!("../../capabilities/mobbing-stats.json")];
+        let capabilities: Vec<serde_json::Value> = capabilities.into_iter().map(|text| serde_json::from_str(text).unwrap()).collect();
+        let allowed: Vec<&str> =
+            capabilities.iter().flat_map(|capability| capability["permissions"].as_array().unwrap()).filter_map(|p| p.as_str()).collect();
         for command in &handled {
             let permission = format!("allow-{}", command.replace('_', "-"));
-            assert!(allowed.contains(&permission.as_str()), "capabilities/default.json does not allow `{command}`");
+            assert!(allowed.contains(&permission.as_str()), "no capability allows `{command}`");
         }
     }
 
@@ -139,7 +143,12 @@ mod tests {
             let path = file.unwrap().path();
             let capability: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
             assert!(capability.get("remote").is_none(), "{} lets addresses other than the app's own call commands", path.display());
-            assert_eq!(capability["windows"], serde_json::json!(["main"]), "{}", path.display());
+            let windows = if capability["identifier"] == "mobbing-stats" {
+                serde_json::json!([super::plugins::MOBBING_STATS, super::plugins::MOBBING_CONTRIBUTION])
+            } else {
+                serde_json::json!(["main"])
+            };
+            assert_eq!(capability["windows"], windows, "{}", path.display());
             assert!(capability.get("webviews").is_none(), "{}", path.display());
         }
         let config: serde_json::Value = serde_json::from_str(include_str!("../../tauri.conf.json")).unwrap();

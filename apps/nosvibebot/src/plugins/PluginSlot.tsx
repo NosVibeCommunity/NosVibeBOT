@@ -24,6 +24,7 @@ export function PluginSlot({ plugin, quiet, children }: Props) {
   const bridge = useMemo<PluginBridge>(
     () => ({
       manifest,
+      ...(manifest.id === 'mobbing' && { openWindow: commands.openMobbingWindow, pinWindow: commands.pinMobbingWindow }),
       call: async <T,>(method: string, params?: unknown, about?: ClientInfo) => {
         // The character the UI means is the one it shows: named, so that the call is not
         // about whoever plays on that client when it arrives.

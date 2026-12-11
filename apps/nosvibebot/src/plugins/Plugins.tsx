@@ -1,9 +1,12 @@
 import { Icon, type IconName, Switch } from '@nosvibebot/ui'
-import { useState } from 'react'
+import { getCurrentWindow } from '@tauri-apps/api/window'
+import { useEffect, useState } from 'react'
+import { mobbingText, useMobbingLanguage } from '../../../../plugins/mobbing/ui/text.ts'
 import { commands } from '../bridge/commands.ts'
 import type { PluginCategory, PluginView } from '../protocol.ts'
 import { hrefOf } from '../shared/router.ts'
 import { PluginSlot } from './PluginSlot.tsx'
+import { usePlugins } from './usePlugins.ts'
 import { uiOf } from './uis.ts'
 
 /** The categories, in the order they are listed in, with what stands for each. */
@@ -25,6 +28,21 @@ interface Props {
 /** The plugins of NosVibeBOT: all of them, to turn on and off, or the page of one. */
 export function PluginsPage({ path, plugins }: Props) {
   return path[0] ? <PluginPage plugin={plugins.find((plugin) => plugin.manifest.id === path[0])} /> : <ManagePlugins plugins={plugins} />
+}
+
+export function MobbingWindow({ clientId, contribution }: { clientId: string; contribution: boolean }) {
+  const preference = useMobbingLanguage()
+  const title = mobbingText(preference).t(contribution ? 'contribution' : 'stats')
+  useEffect(() => {
+    void getCurrentWindow().setTitle(title).catch(console.error)
+  }, [title])
+  const plugin = usePlugins()?.find((view) => view.manifest.id === 'mobbing')
+  const Window = plugin && uiOf(plugin)?.window
+  return plugin && Window ? (
+    <PluginSlot plugin={plugin}>
+      <Window clientId={clientId} contribution={contribution} />
+    </PluginSlot>
+  ) : null
 }
 
 /** The page a plugin shows. */

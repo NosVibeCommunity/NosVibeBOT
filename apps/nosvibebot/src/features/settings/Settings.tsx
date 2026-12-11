@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { commands } from '../../bridge/commands.ts'
-import { Icon, type IconName, Switch } from '@nosvibebot/ui'
+import { Icon, type IconName, Select, Switch } from '@nosvibebot/ui'
+import { mobbingLanguages, setMobbingLanguage, useMobbingLanguage } from '../../../../../plugins/mobbing/ui/text.ts'
 import { useAbout } from '../../shared/about.ts'
 import { useLibrary } from '../configs/library.ts'
 import { forgetImages } from '../../shared/gameImage.ts'
@@ -68,6 +69,7 @@ export function SettingsPage({ path, characters }: { path: string[]; characters:
           <>
             <Updates />
             <GameData />
+            <MobbingLanguage />
             <Window />
           </>
         )}
@@ -382,6 +384,42 @@ function Privacy({ characters }: { characters: Character[] }) {
       {choosing && settings && (
         <NamesDialog characters={characters} chosen={settings.chosenNames} onSave={choose} onClose={() => setChoosing(false)} />
       )}
+    </Section>
+  )
+}
+
+function MobbingLanguage() {
+  const preference = useMobbingLanguage()
+  const [error, setError] = useState(false)
+  return (
+    <Section icon="sliders" title="Mobbing" summary="Language for contribution, statistics and consumables.">
+      <Row
+        title="Language"
+        control={
+          <Select
+            aria-label="Mobbing language"
+            value={preference}
+            onChange={(event) => {
+              try {
+                setMobbingLanguage(event.target.value)
+                setError(false)
+              } catch {
+                setError(true)
+              }
+            }}
+          >
+            <option value="auto">Automatic</option>
+            {Object.entries(mobbingLanguages).map(([code, name]) => (
+              <option key={code} value={code} lang={code}>
+                {name}
+              </option>
+            ))}
+          </Select>
+        }
+      >
+        Automatic uses your preferred system language when available.
+      </Row>
+      {error && <Status tone="bad">Could not save your language preference.</Status>}
     </Section>
   )
 }

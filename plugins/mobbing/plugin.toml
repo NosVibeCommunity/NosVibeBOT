@@ -1,0 +1,4 @@
+name = "Mobbing"
+description = "Monster contribution, experience, loot, and consumables for a farming session."
+authors = ["@SEOVA"]
+category = "farming"

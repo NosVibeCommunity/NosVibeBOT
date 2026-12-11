@@ -24,7 +24,7 @@ use nosvibebot_runtime::{
 };
 use tauri::{State, Webview, ipc::Channel};
 
-use super::{Shared, on_tokio};
+use super::{Answer, Shared, on_tokio, plugins::is_mobbing_window};
 
 /// The subscriptions of the UI.
 #[derive(Default)]
@@ -153,8 +153,14 @@ pub fn subscribe(
     webview: Webview,
     topic: Topic,
     updates: Channel<Piece>,
-) -> u32 {
-    on_tokio(|| {
+) -> Answer<u32> {
+    if is_mobbing_window(webview.label())
+        && !matches!(&topic, Topic::Plugins)
+        && !matches!(&topic, Topic::Plugin { id, .. } if id == "mobbing")
+    {
+        return Err("This window can only subscribe to Mobbing.".into());
+    }
+    Ok(on_tokio(|| {
         let mut held = subscriptions.held();
         let mut asked = Asked { webview: webview.label().to_owned(), topic, updates, turn: Arc::default(), told: None };
         if !held.resting.contains(&asked.webview) {
@@ -164,13 +170,16 @@ pub fn subscribe(
         let id = held.last_id;
         held.subscriptions.insert(id, asked);
         id
-    })
+    }))
 }
 
 #[tauri::command]
-pub fn unsubscribe(subscriptions: State<'_, Subscriptions>, id: u32) {
+pub fn unsubscribe(subscriptions: State<'_, Subscriptions>, webview: Webview, id: u32) {
     on_tokio(|| {
-        subscriptions.held().subscriptions.remove(&id);
+        let mut held = subscriptions.held();
+        if held.subscriptions.get(&id).is_some_and(|asked| asked.webview == webview.label()) {
+            held.subscriptions.remove(&id);
+        }
     })
 }
 

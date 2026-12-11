@@ -5,6 +5,8 @@
 //! TypeScript types are made from them (`pnpm gen:types`); the DLL mirrors them in
 //! apps/dll/src/api/json.cpp.
 
+pub mod combat;
+
 use serde::{Deserialize, Serialize};
 
 /// Which way a packet travels.

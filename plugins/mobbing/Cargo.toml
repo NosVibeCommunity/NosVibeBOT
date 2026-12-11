@@ -1,0 +1,14 @@
+[package]
+name = "nosvibebot-plugin-mobbing"
+version.workspace = true
+edition = "2024"
+license.workspace = true
+
+[dependencies]
+base64 = "0.22"
+nosvibebot-plugin-api = { path = "../../crates/plugin-api" }
+serde = { version = "1.0.229", features = ["derive"] }
+
+[dev-dependencies]
+nosvibebot-plugin-api = { path = "../../crates/plugin-api", features = ["testkit"] }
+tokio = { version = "1.54.1", features = ["test-util"] }

@@ -51,6 +51,7 @@
     "allow-apply-update",
     "allow-set-plugin-enabled",
     "allow-plugin-call",
+    "allow-open-mobbing-window",
     "allow-answer-tool",
     "allow-forget-tool",
     "allow-tool-page",

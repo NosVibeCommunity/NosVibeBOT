@@ -12,6 +12,7 @@ import '@fontsource/jetbrains-mono/600.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { inApp } from './bridge/commands.ts'
+import { MobbingWindow } from './plugins/Plugins.tsx'
 import App from './shell/App.tsx'
 import './styles.css'
 
@@ -21,10 +22,17 @@ if (window.top !== window.self) {
   throw new Error('NosVibeBOT does not run inside a frame')
 }
 
+const params = new URLSearchParams(window.location.search)
+const mobbingClient = params.get('mobbingClient')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {inApp() ? (
-      <App />
+      mobbingClient === null ? (
+        <App />
+      ) : (
+        <MobbingWindow clientId={mobbingClient} contribution={params.get('contribution') === 'true'} />
+      )
     ) : (
       // The dev server's page, opened in a browser: there is no NosVibeBOT behind it.
       <div className="empty">
