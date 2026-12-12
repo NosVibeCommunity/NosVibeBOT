@@ -9,9 +9,7 @@ use nosvibebot_plugin_api::{
 use serde::Serialize;
 
 pub fn plugin() -> impl Plugin {
-    TeamArenaPlugin {
-        states: Arc::new(Mutex::new(HashMap::new())),
-    }
+    TeamArenaPlugin { states: Arc::new(Mutex::new(HashMap::new())) }
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -46,11 +44,7 @@ fn resolve_character(call: &Call) -> Result<Character> {
 
 fn should_log_packet(direction: PacketDirection, text: &str) -> bool {
     match direction {
-        PacketDirection::Sent => {
-            !text.starts_with("walk ")
-                && !text.starts_with("pulse ")
-                && !text.starts_with("ptctl ")
-        }
+        PacketDirection::Sent => !text.starts_with("walk ") && !text.starts_with("pulse ") && !text.starts_with("ptctl "),
         PacketDirection::Received => {
             if text.starts_with("qnamli2 ") && text.contains("#rl") {
                 return false;
@@ -93,13 +87,7 @@ fn should_log_packet(direction: PacketDirection, text: &str) -> bool {
 fn log_arena(character: &Character, msg: impl AsRef<str>) {
     let text = format!("[{}] {}", character.name(), msg.as_ref());
     character.host().info(&text);
-    let time = character
-        .host()
-        .log_lines(1)
-        .ok()
-        .and_then(|mut v| v.pop())
-        .map(|l| l.time)
-        .unwrap_or_else(|| "??:??:??".into());
+    let time = character.host().log_lines(1).ok().and_then(|mut v| v.pop()).map(|l| l.time).unwrap_or_else(|| "??:??:??".into());
 
     if let Ok(dir) = character.host().data_folder() {
         let path = dir.join("team-arena.log");
@@ -118,11 +106,7 @@ fn read_recent_log(host: &Host, max_lines: usize) -> Vec<String> {
         return Vec::new();
     };
     let lines: Vec<String> = content.lines().map(String::from).collect();
-    if lines.len() <= max_lines {
-        lines
-    } else {
-        lines[lines.len() - max_lines..].to_vec()
-    }
+    if lines.len() <= max_lines { lines } else { lines[lines.len() - max_lines..].to_vec() }
 }
 
 async fn dump_snapshot(character: &Character, reason: &str) {
@@ -131,12 +115,7 @@ async fn dump_snapshot(character: &Character, reason: &str) {
             character,
             format!(
                 "=== DUMP ({reason}) map={} ({}x{}) self_id={} pos=({}, {}) ===",
-                game.map.id,
-                game.map.width,
-                game.map.height,
-                game.player.id,
-                game.player.position.x,
-                game.player.position.y
+                game.map.id, game.map.width, game.map.height, game.player.id, game.player.position.x, game.player.position.y
             ),
         );
     }
@@ -155,10 +134,7 @@ async fn dump_snapshot(character: &Character, reason: &str) {
             match e {
                 Entity::Player(p) => log_arena(
                     character,
-                    format!(
-                        "PLAYER: id={} name={} hp={}% pos=({},{})",
-                        p.id, p.name, p.hp.percent, p.position.x, p.position.y
-                    ),
+                    format!("PLAYER: id={} name={} hp={}% pos=({},{})", p.id, p.name, p.hp.percent, p.position.x, p.position.y),
                 ),
                 Entity::Monster(m) => log_arena(
                     character,
@@ -169,10 +145,7 @@ async fn dump_snapshot(character: &Character, reason: &str) {
                 ),
                 Entity::Npc(n) if !n.is_pet && !n.is_partner => log_arena(
                     character,
-                    format!(
-                        "NPC: id={} vnum={} pos=({},{}) name={}",
-                        n.id, n.vnum, n.position.x, n.position.y, n.name
-                    ),
+                    format!("NPC: id={} vnum={} pos=({},{}) name={}", n.id, n.vnum, n.position.x, n.position.y, n.name),
                 ),
                 _ => {}
             }
@@ -189,10 +162,7 @@ impl TeamArenaPlugin {
             .filter(|c| c.status == ClientStatus::Connected)
             .filter_map(|c| {
                 let game = c.game?;
-                let mut snap = map.get(&c.id).cloned().unwrap_or_else(|| RowSnapshot {
-                    phase: "Idle".into(),
-                    ..Default::default()
-                });
+                let mut snap = map.get(&c.id).cloned().unwrap_or_else(|| RowSnapshot { phase: "Idle".into(), ..Default::default() });
                 snap.client_id = c.id;
                 snap.character_name = game.player.name;
                 snap.map_id = game.map.id;
@@ -365,9 +335,7 @@ mod tests {
         let fake = FakeHost::new();
         fake.add_client(client("c", 7, "Gladiator"));
         let host = fake.host();
-        let plugin = Arc::new(TeamArenaPlugin {
-            states: Arc::new(Mutex::new(HashMap::new())),
-        });
+        let plugin = Arc::new(TeamArenaPlugin { states: Arc::new(Mutex::new(HashMap::new())) });
 
         let task = {
             let (plugin, ch) = (plugin.clone(), fake.character("c"));
@@ -377,12 +345,7 @@ mod tests {
         tokio::time::sleep(Duration::from_millis(50)).await;
         assert_eq!(fake.capturing("c"), 0);
 
-        let call = Call {
-            host: host.clone(),
-            character: host.character("c"),
-            method: "toggle_record".into(),
-            params: Value::Null,
-        };
+        let call = Call { host: host.clone(), character: host.character("c"), method: "toggle_record".into(), params: Value::Null };
         plugin.call(call).await.unwrap();
 
         tokio::time::timeout(Duration::from_secs(2), async {
