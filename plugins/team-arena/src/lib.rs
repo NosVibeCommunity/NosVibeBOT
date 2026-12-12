@@ -1,15 +1,55 @@
+mod arena;
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
+use arena::{ARENA_LOBBY_MAP_ID, ARENA_MATCH_MAP_ID, ArenaEvent, TEI_KEN_VNUM, parse_packet};
 use nosvibebot_plugin_api::{
     Call, Character, Host, Plugin, Result, Stream, Value, async_trait, bail,
-    game::{ClientStatus, Entity, packets::PacketDirection},
+    game::{ClientStatus, Entity, EntityKey, EntityType, Position, SkillTarget, packets::PacketDirection},
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 pub fn plugin() -> impl Plugin {
     TeamArenaPlugin { states: Arc::new(Mutex::new(HashMap::new())) }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Config {
+    #[serde(default)]
+    added: bool,
+    #[serde(default = "default_target_matches")]
+    target_matches: u32,
+    #[serde(default = "default_true")]
+    auto_enter_lobby: bool,
+    #[serde(default)]
+    attack_when_called: bool,
+    #[serde(default = "default_delay_ms")]
+    action_delay_ms: u64,
+}
+
+fn default_target_matches() -> u32 {
+    5
+}
+fn default_true() -> bool {
+    true
+}
+fn default_delay_ms() -> u64 {
+    900
+}
+
+impl Default for Config {
+    fn default() -> Self {
+        Self {
+            added: false,
+            target_matches: default_target_matches(),
+            auto_enter_lobby: true,
+            attack_when_called: false,
+            action_delay_ms: default_delay_ms(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, Serialize)]
@@ -18,16 +58,25 @@ struct RowSnapshot {
     client_id: String,
     character_name: String,
     map_id: u32,
-    player_x: u16,
-    player_y: u16,
-    recording: bool,
-    logged_packets: u64,
+    running: bool,
+    queued: bool,
+    in_match: bool,
+    matches_completed: u32,
+    remaining_today: Option<u32>,
     phase: String,
     last_error: Option<String>,
+    config: Config,
+}
+
+#[derive(Default)]
+struct ClientSlot {
+    snapshot: RowSnapshot,
+    start_requested: bool,
+    stop_requested: bool,
 }
 
 struct TeamArenaPlugin {
-    states: Arc<Mutex<HashMap<String, RowSnapshot>>>,
+    states: Arc<Mutex<HashMap<String, ClientSlot>>>,
 }
 
 fn resolve_character(call: &Call) -> Result<Character> {
@@ -42,115 +91,10 @@ fn resolve_character(call: &Call) -> Result<Character> {
     bail!("character is not in the game")
 }
 
-fn should_log_packet(direction: PacketDirection, text: &str) -> bool {
-    match direction {
-        PacketDirection::Sent => !text.starts_with("walk ") && !text.starts_with("pulse ") && !text.starts_with("ptctl "),
-        PacketDirection::Received => {
-            if text.starts_with("qnamli2 ") && text.contains("#rl") {
-                return false;
-            }
-            const NOISE: &[&str] = &[
-                "mv ",
-                "stat ",
-                "st ",
-                "su ",
-                "eff ",
-                "eff_t ",
-                "cond ",
-                "sayt ",
-                "sayitemt ",
-                "msgi2 ",
-                "gidx ",
-                "out ",
-                "drop ",
-                "get ",
-                "in 1 ",
-                "c_info ",
-                "pinit ",
-                "pidx ",
-                "pst ",
-                "pairy ",
-                "eq ",
-                "inv ",
-                "ivn ",
-                "lev ",
-                "sc_p ",
-                "sc_n ",
-                "guri 3 ",
-                "guri 4 ",
-            ];
-            !NOISE.iter().any(|p| text.starts_with(p))
-        }
-    }
-}
-
-fn log_arena(character: &Character, msg: impl AsRef<str>) {
-    let text = format!("[{}] {}", character.name(), msg.as_ref());
-    character.host().info(&text);
-    let time = character.host().log_lines(1).ok().and_then(|mut v| v.pop()).map(|l| l.time).unwrap_or_else(|| "??:??:??".into());
-
-    if let Ok(dir) = character.host().data_folder() {
-        let path = dir.join("team-arena.log");
-        if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
-            use std::io::Write;
-            let _ = writeln!(file, "[{time}] {text}");
-        }
-    }
-}
-
-fn read_recent_log(host: &Host, max_lines: usize) -> Vec<String> {
-    let Ok(dir) = host.data_folder() else {
-        return Vec::new();
-    };
-    let Ok(content) = std::fs::read_to_string(dir.join("team-arena.log")) else {
-        return Vec::new();
-    };
-    let lines: Vec<String> = content.lines().map(String::from).collect();
-    if lines.len() <= max_lines { lines } else { lines[lines.len() - max_lines..].to_vec() }
-}
-
-async fn dump_snapshot(character: &Character, reason: &str) {
-    if let Some(game) = character.game() {
-        log_arena(
-            character,
-            format!(
-                "=== DUMP ({reason}) map={} ({}x{}) self_id={} pos=({}, {}) ===",
-                game.map.id, game.map.width, game.map.height, game.player.id, game.player.position.x, game.player.position.y
-            ),
-        );
-    }
-
-    if let Ok(skills) = character.skills().await {
-        let list: Vec<String> = skills
-            .into_iter()
-            .filter(|s| s.castable)
-            .map(|s| format!("cast={} vnum={} range={} name={}", s.cast_id, s.vnum, s.range, s.name))
-            .collect();
-        log_arena(character, format!("SKILLS ({}): {}", list.len(), list.join(" | ")));
-    }
-
-    if let Ok(entities) = character.entities().await {
-        for e in entities {
-            match e {
-                Entity::Player(p) => log_arena(
-                    character,
-                    format!("PLAYER: id={} name={} hp={}% pos=({},{})", p.id, p.name, p.hp.percent, p.position.x, p.position.y),
-                ),
-                Entity::Monster(m) => log_arena(
-                    character,
-                    format!(
-                        "MONSTER: id={} vnum={} hp={}% pos=({},{}) name={}",
-                        m.id, m.vnum, m.hp.percent, m.position.x, m.position.y, m.name
-                    ),
-                ),
-                Entity::Npc(n) if !n.is_pet && !n.is_partner => log_arena(
-                    character,
-                    format!("NPC: id={} vnum={} pos=({},{}) name={}", n.id, n.vnum, n.position.x, n.position.y, n.name),
-                ),
-                _ => {}
-            }
-        }
-    }
+fn dist_sq(a: Position, b: Position) -> u32 {
+    let dx = a.x.abs_diff(b.x) as u32;
+    let dy = a.y.abs_diff(b.y) as u32;
+    dx * dx + dy * dy
 }
 
 impl TeamArenaPlugin {
@@ -162,12 +106,15 @@ impl TeamArenaPlugin {
             .filter(|c| c.status == ClientStatus::Connected)
             .filter_map(|c| {
                 let game = c.game?;
-                let mut snap = map.get(&c.id).cloned().unwrap_or_else(|| RowSnapshot { phase: "Idle".into(), ..Default::default() });
+                let mut snap = if let Some(slot) = map.get(&c.id) {
+                    slot.snapshot.clone()
+                } else {
+                    RowSnapshot { phase: "Idle".into(), ..Default::default() }
+                };
                 snap.client_id = c.id;
                 snap.character_name = game.player.name;
                 snap.map_id = game.map.id;
-                snap.player_x = game.player.position.x;
-                snap.player_y = game.player.position.y;
+                snap.in_match = game.map.id == ARENA_MATCH_MAP_ID;
                 Some(snap)
             })
             .collect();
@@ -179,16 +126,28 @@ impl TeamArenaPlugin {
         let _ = host.emit(&self.build_overview(host));
     }
 
-    fn update_row(&self, character: &Character, f: impl FnOnce(&mut RowSnapshot)) {
+    fn update_slot(&self, character: &Character, f: impl FnOnce(&mut ClientSlot)) {
         let client_id = character.client_id().to_string();
         {
             let mut map = self.states.lock().unwrap();
-            let entry = map.entry(client_id.clone()).or_default();
-            entry.client_id = client_id;
-            entry.character_name = character.name().to_string();
-            f(entry);
+            let slot = map.entry(client_id.clone()).or_default();
+            slot.snapshot.client_id = client_id;
+            slot.snapshot.character_name = character.name().to_string();
+            f(slot);
         }
         self.emit_overview(character.host());
+    }
+
+    fn stop_slot(&self, character: &Character, phase: impl Into<String>, err: Option<String>) {
+        let phase = phase.into();
+        self.update_slot(character, |slot| {
+            slot.snapshot.running = false;
+            slot.snapshot.queued = false;
+            slot.snapshot.phase = phase;
+            slot.snapshot.last_error = err;
+            slot.start_requested = false;
+            slot.stop_requested = false;
+        });
     }
 }
 
@@ -196,83 +155,137 @@ impl TeamArenaPlugin {
 impl Plugin for TeamArenaPlugin {
     async fn attach(&self, character: Character) -> Result<()> {
         let client_id = character.client_id().to_string();
-        let mut packet_stream: Option<Stream<nosvibebot_plugin_api::PacketBatch>> = None;
-        let mut last_map_id = character.game().map(|g| g.map.id).unwrap_or(0);
-
-        self.update_row(&character, |r| {
-            r.phase = "Idle".into();
+        let cfg: Config = character.settings().unwrap_or_default();
+        self.update_slot(&character, |slot| {
+            slot.snapshot.config = cfg;
+            slot.snapshot.phase = "Idle".into();
         });
 
+        let mut packet_stream: Option<Stream<nosvibebot_plugin_api::PacketBatch>> = None;
+        let mut was_in_match = false;
+        let mut called_to_ring = false;
+        let mut pending_confirm: Option<(String, Instant)> = None;
+        let mut pending_register_npc: Option<(u32, Instant)> = None;
+        let mut enter_requested_at: Option<Instant> = None;
+        let mut npc_req_sent_at: Option<Instant> = None;
+        let mut walk_sent_at = Instant::now() - Duration::from_secs(10);
+        let mut register_cooldown_until = Instant::now();
+
         loop {
-            let recording = {
-                let map = self.states.lock().unwrap();
-                map.get(&client_id).is_some_and(|r| r.recording)
+            let (start_req, stop_req, running, cfg) = {
+                let mut map = self.states.lock().unwrap();
+                let slot = map.entry(client_id.clone()).or_default();
+                let s = slot.start_requested;
+                let st = slot.stop_requested;
+                slot.start_requested = false;
+                slot.stop_requested = false;
+                (s, st, slot.snapshot.running, slot.snapshot.config.clone())
             };
 
-            if recording && packet_stream.is_none() {
+            if stop_req && running {
+                packet_stream = None;
+                pending_confirm = None;
+                pending_register_npc = None;
+                enter_requested_at = None;
+                npc_req_sent_at = None;
+                was_in_match = false;
+                called_to_ring = false;
+                self.stop_slot(&character, "Stopped", None);
+            }
+
+            if start_req && !running {
                 match character.packets() {
                     Ok(stream) => {
                         packet_stream = Some(stream);
-                        last_map_id = character.game().map(|g| g.map.id).unwrap_or(0);
-                        log_arena(&character, format!("recording started on map {last_map_id}"));
-                        self.update_row(&character, |r| {
-                            r.phase = "Recording Team Arena packets...".into();
-                            r.last_error = None;
+                        pending_confirm = None;
+                        pending_register_npc = None;
+                        enter_requested_at = None;
+                        npc_req_sent_at = None;
+                        was_in_match = character.game().is_some_and(|g| g.map.id == ARENA_MATCH_MAP_ID);
+                        called_to_ring = false;
+                        register_cooldown_until = Instant::now();
+                        self.update_slot(&character, |slot| {
+                            slot.snapshot.running = true;
+                            slot.snapshot.queued = false;
+                            slot.snapshot.last_error = None;
+                            slot.snapshot.phase = "Starting...".into();
                         });
                     }
                     Err(e) => {
-                        self.update_row(&character, |r| {
-                            r.recording = false;
-                            r.phase = "Error".into();
-                            r.last_error = Some(format!("{e:#}"));
-                        });
-                        tokio::time::sleep(Duration::from_millis(500)).await;
-                        continue;
+                        self.stop_slot(&character, "Failed to open packet stream", Some(format!("{e:#}")));
                     }
                 }
-            } else if !recording && packet_stream.is_some() {
-                packet_stream = None;
-                log_arena(&character, "recording stopped");
-                self.update_row(&character, |r| r.phase = "Idle".into());
             }
 
-            if !recording {
-                tokio::time::sleep(Duration::from_millis(250)).await;
+            let currently_running = {
+                let map = self.states.lock().unwrap();
+                map.get(&client_id).is_some_and(|s| s.snapshot.running)
+            };
+
+            if !currently_running {
+                packet_stream = None;
+                tokio::time::sleep(Duration::from_millis(200)).await;
                 continue;
             }
 
-            let tick = tokio::time::sleep(Duration::from_millis(500));
+            let tick = tokio::time::sleep(Duration::from_millis(450));
             tokio::pin!(tick);
+            let mut stop_reason: Option<String> = None;
 
             if let Some(ref mut stream) = packet_stream {
                 tokio::select! {
                     batch = stream.next() => {
                         let Some(batch) = batch else {
                             packet_stream = None;
-                            self.update_row(&character, |r| {
-                                r.recording = false;
-                                r.phase = "Disconnected".into();
-                            });
+                            self.stop_slot(&character, "Disconnected", None);
                             continue;
                         };
-                        let mut logged_now = 0u64;
+                        let self_id = character.id();
+                        let now = Instant::now();
                         for pkt in batch.packets {
-                            if pkt.injected {
+                            if pkt.injected || pkt.direction != PacketDirection::Received {
                                 continue;
                             }
-                            let text = pkt.text.trim();
-                            if text.is_empty() || !should_log_packet(pkt.direction, text) {
+                            let Some(ev) = parse_packet(&pkt.text, self_id) else {
                                 continue;
-                            }
-                            let arrow = match pkt.direction {
-                                PacketDirection::Sent => "SENT",
-                                PacketDirection::Received => "RECV",
                             };
-                            log_arena(&character, format!("{arrow}: {text}"));
-                            logged_now += 1;
-                        }
-                        if logged_now > 0 {
-                            self.update_row(&character, |r| r.logged_packets += logged_now);
+                            match ev {
+                                ArenaEvent::EnterArenaConfirm(cmd) => {
+                                    if enter_requested_at.is_some() {
+                                        pending_confirm = Some((
+                                            cmd,
+                                            now + Duration::from_millis(cfg.action_delay_ms),
+                                        ));
+                                    }
+                                }
+                                ArenaEvent::TeiKenDialog(npc_id) => {
+                                    if npc_req_sent_at.is_some() {
+                                        npc_req_sent_at = None;
+                                        pending_register_npc = Some((
+                                            npc_id,
+                                            now + Duration::from_millis(cfg.action_delay_ms),
+                                        ));
+                                    }
+                                }
+                                ArenaEvent::Registered => {
+                                    pending_register_npc = None;
+                                    self.update_slot(&character, |slot| {
+                                        slot.snapshot.queued = true;
+                                        slot.snapshot.phase = "Queued for Arena of Talents...".into();
+                                    });
+                                }
+                                ArenaEvent::RemainingEntries(left) => {
+                                    self.update_slot(&character, |slot| {
+                                        slot.snapshot.remaining_today = Some(left);
+                                    });
+                                }
+                                ArenaEvent::CalledToRing => {
+                                    called_to_ring = true;
+                                }
+                                ArenaEvent::MatchFinished => {
+                                    called_to_ring = false;
+                                }
+                            }
                         }
                     }
                     () = &mut tick => {}
@@ -281,43 +294,239 @@ impl Plugin for TeamArenaPlugin {
                 tick.await;
             }
 
-            if let Some(game) = character.game()
-                && game.map.id != last_map_id
-            {
-                let prev = last_map_id;
-                last_map_id = game.map.id;
-                log_arena(&character, format!("map changed: {prev} -> {last_map_id}"));
-                tokio::time::sleep(Duration::from_secs(2)).await;
-                dump_snapshot(&character, "map changed").await;
+            if let Some(reason) = stop_reason.take() {
+                packet_stream = None;
+                self.stop_slot(&character, reason, None);
+                continue;
             }
+
+            let now = Instant::now();
+            if let Some((cmd, due)) = pending_confirm.as_ref()
+                && now >= *due
+            {
+                let cmd = cmd.clone();
+                pending_confirm = None;
+                enter_requested_at = None;
+                let _ = character.send_packet(PacketDirection::Sent, cmd).await;
+                self.update_slot(&character, |slot| {
+                    slot.snapshot.phase = "Entering Individual Arena (2006)...".into();
+                });
+                continue;
+            }
+
+            if let Some((npc_id, due)) = pending_register_npc
+                && now >= due
+            {
+                pending_register_npc = None;
+                let _ = character.send_packet(PacketDirection::Sent, format!("n_run 135 0 2 {npc_id}")).await;
+                register_cooldown_until = now + Duration::from_secs(4);
+                continue;
+            }
+
+            let Some(game) = character.game() else {
+                continue;
+            };
+            let map_id = game.map.id;
+
+            // Match transition tracking (2015 -> 2006).
+            if map_id == ARENA_MATCH_MAP_ID {
+                if !was_in_match {
+                    was_in_match = true;
+                    called_to_ring = false;
+                    self.update_slot(&character, |slot| {
+                        slot.snapshot.queued = false;
+                        slot.snapshot.in_match = true;
+                        slot.snapshot.phase = "In Arena match (2015)...".into();
+                    });
+                }
+
+                if called_to_ring && cfg.attack_when_called {
+                    let self_id = character.id();
+                    if let Ok(entities) = character.entities().await {
+                        let enemy = entities
+                            .iter()
+                            .filter_map(|e| match e {
+                                Entity::Player(p) if p.id != self_id && p.hp.percent > 0 => Some(p),
+                                _ => None,
+                            })
+                            .min_by_key(|p| dist_sq(game.player.position, p.position));
+                        if let Some(target) = enemy {
+                            let target_key = EntityKey { kind: EntityType::Player, id: target.id };
+                            if let Ok(skills) = character.skills().await
+                                && let Some(sk) = skills.iter().find(|s| {
+                                    s.castable
+                                        && s.cooldown.is_none()
+                                        && matches!(s.target, Some(SkillTarget::Entity | SkillTarget::SelfOrEntity))
+                                })
+                            {
+                                let _ = character.use_skill(sk.cast_id, Some(target_key)).await;
+                            }
+                        }
+                    }
+                }
+                continue;
+            }
+
+            if was_in_match {
+                was_in_match = false;
+                called_to_ring = false;
+                register_cooldown_until = now + Duration::from_secs(3);
+
+                let (completed, remaining) = {
+                    let mut map = self.states.lock().unwrap();
+                    let slot = map.entry(client_id.clone()).or_default();
+                    slot.snapshot.matches_completed += 1;
+                    slot.snapshot.in_match = false;
+                    slot.snapshot.queued = false;
+                    (slot.snapshot.matches_completed, slot.snapshot.remaining_today)
+                };
+                self.emit_overview(character.host());
+
+                let target_done = cfg.target_matches > 0 && completed >= cfg.target_matches;
+                let daily_done = remaining == Some(0);
+                if target_done || daily_done {
+                    packet_stream = None;
+                    self.stop_slot(&character, format!("Completed ({completed}/{} matches)", cfg.target_matches), None);
+                    continue;
+                }
+            }
+
+            // Not in lobby (2006) yet -> enter via Time Circle (`n_run 18` -> `n_run 17 0 1 <selfId>`).
+            if map_id != ARENA_LOBBY_MAP_ID {
+                if !cfg.auto_enter_lobby {
+                    self.update_slot(&character, |slot| slot.snapshot.phase = format!("Waiting on map {map_id} (go to 2006)"));
+                    continue;
+                }
+                let need_request = enter_requested_at.is_none_or(|t| t.elapsed() >= Duration::from_secs(5));
+                if need_request && pending_confirm.is_none() {
+                    enter_requested_at = Some(now);
+                    let _ = character.send_packet(PacketDirection::Sent, "n_run 18").await;
+                    tokio::time::sleep(Duration::from_millis(350)).await;
+                    let _ = character.send_packet(PacketDirection::Sent, format!("n_run 17 0 1 {}", character.id())).await;
+                    self.update_slot(&character, |slot| {
+                        slot.snapshot.phase = "Opening Time Circle...".into();
+                    });
+                }
+                continue;
+            }
+
+            // On lobby map 2006: check if already queued.
+            let (queued, completed) = {
+                let map = self.states.lock().unwrap();
+                let snap = map.get(&client_id).map(|s| &s.snapshot);
+                (snap.is_some_and(|s| s.queued), snap.map_or(0, |s| s.matches_completed))
+            };
+            if queued || now < register_cooldown_until || pending_register_npc.is_some() {
+                continue;
+            }
+
+            // Find Tei Ken (vnum 2108), walk close, and register.
+            let entities = character.entities().await.unwrap_or_default();
+            let tei_ken = entities.iter().find_map(|e| match e {
+                Entity::Npc(n) if n.vnum == TEI_KEN_VNUM => Some(n),
+                _ => None,
+            });
+            let Some(npc) = tei_ken else {
+                self.update_slot(&character, |slot| {
+                    slot.snapshot.phase = "Looking for Tei Ken (2108)...".into();
+                });
+                continue;
+            };
+
+            if dist_sq(game.player.position, npc.position) > 16 {
+                if walk_sent_at.elapsed() >= Duration::from_secs(1) && game.player.destination.is_none() {
+                    let _ = character.walk(npc.position.x, npc.position.y).await;
+                    walk_sent_at = now;
+                }
+                self.update_slot(&character, |slot| {
+                    slot.snapshot.phase = format!("Walking to Tei Ken ({}/{})...", completed, cfg.target_matches);
+                });
+                continue;
+            }
+
+            npc_req_sent_at = Some(now);
+            register_cooldown_until = now + Duration::from_secs(3);
+            let _ = character.send_packet(PacketDirection::Sent, format!("npc_req 2 {}", npc.id)).await;
+            self.update_slot(&character, |slot| {
+                slot.snapshot.phase = "Registering at Tei Ken...".into();
+            });
         }
     }
 
     async fn call(&self, call: Call) -> Result<Value> {
         match call.method.as_str() {
             "overview" => Ok(serde_json::to_value(self.build_overview(&call.host))?),
-            "toggle_record" => {
+            "add_character" => {
                 let character = resolve_character(&call)?;
-                self.update_row(&character, |r| {
-                    r.recording = !r.recording;
-                    if r.recording {
-                        r.logged_packets = 0;
-                        r.phase = "Starting recorder...".into();
+                let mut cfg: Config = character.settings().unwrap_or_default();
+                cfg.added = true;
+                character.save_settings(&cfg)?;
+                self.update_slot(&character, |slot| {
+                    slot.snapshot.config = cfg;
+                    if slot.snapshot.phase.is_empty() {
+                        slot.snapshot.phase = "Idle".into();
                     }
                 });
                 Ok(serde_json::to_value(self.build_overview(&call.host))?)
             }
-            "dump_now" => {
+            "remove_character" => {
                 let character = resolve_character(&call)?;
-                dump_snapshot(&character, "manual").await;
-                Ok(serde_json::to_value(read_recent_log(&call.host, 80))?)
+                let mut cfg: Config = character.settings().unwrap_or_default();
+                cfg.added = false;
+                character.save_settings(&cfg)?;
+                self.update_slot(&character, |slot| {
+                    slot.snapshot.config = cfg;
+                    slot.stop_requested = true;
+                    slot.start_requested = false;
+                });
+                Ok(serde_json::to_value(self.build_overview(&call.host))?)
             }
-            "get_log" => Ok(serde_json::to_value(read_recent_log(&call.host, 80))?),
-            "clear_log" => {
-                if let Ok(dir) = call.host.data_folder() {
-                    let _ = std::fs::remove_file(dir.join("team-arena.log"));
+            "set_config" => {
+                let character = resolve_character(&call)?;
+                let mut cfg: Config = serde_json::from_value(call.params.get("config").cloned().unwrap_or_else(|| call.params.clone()))?;
+                cfg.added = true;
+                character.save_settings(&cfg)?;
+                self.update_slot(&character, |slot| slot.snapshot.config = cfg);
+                Ok(serde_json::to_value(self.build_overview(&call.host))?)
+            }
+            "start" => {
+                let character = resolve_character(&call)?;
+                self.update_slot(&character, |slot| {
+                    slot.start_requested = true;
+                    slot.stop_requested = false;
+                });
+                Ok(serde_json::to_value(self.build_overview(&call.host))?)
+            }
+            "stop" => {
+                let character = resolve_character(&call)?;
+                self.update_slot(&character, |slot| {
+                    slot.stop_requested = true;
+                    slot.start_requested = false;
+                });
+                Ok(serde_json::to_value(self.build_overview(&call.host))?)
+            }
+            "set_all_running" => {
+                let running = call.params.get("running").and_then(|v| v.as_bool()).unwrap_or(false);
+                for c in call.host.clients() {
+                    if let Some(character) = call.host.character(&c.id) {
+                        let cfg: Config = character.settings().unwrap_or_default();
+                        if cfg.added {
+                            self.update_slot(&character, |slot| {
+                                slot.start_requested = running;
+                                slot.stop_requested = !running;
+                            });
+                        }
+                    }
                 }
-                Ok(serde_json::to_value(Vec::<String>::new())?)
+                Ok(serde_json::to_value(self.build_overview(&call.host))?)
+            }
+            "reset_stats" => {
+                let character = resolve_character(&call)?;
+                self.update_slot(&character, |slot| {
+                    slot.snapshot.matches_completed = 0;
+                    slot.snapshot.remaining_today = None;
+                });
+                Ok(serde_json::to_value(self.build_overview(&call.host))?)
             }
             other => bail!("team-arena has no method `{other}`"),
         }
@@ -326,12 +535,16 @@ impl Plugin for TeamArenaPlugin {
 
 #[cfg(test)]
 mod tests {
-    use nosvibebot_plugin_api::testkit::{FakeHost, client};
+    use nosvibebot_plugin_api::{
+        PacketBatch,
+        game::packets::{Packet, PacketDirection},
+        testkit::{FakeHost, client},
+    };
 
     use super::*;
 
     #[tokio::test]
-    async fn toggle_record_controls_packet_capture() {
+    async fn start_and_stop_control_packet_capture() {
         let fake = FakeHost::new();
         fake.add_client(client("c", 7, "Gladiator"));
         let host = fake.host();
@@ -345,8 +558,10 @@ mod tests {
         tokio::time::sleep(Duration::from_millis(50)).await;
         assert_eq!(fake.capturing("c"), 0);
 
-        let call = Call { host: host.clone(), character: host.character("c"), method: "toggle_record".into(), params: Value::Null };
-        plugin.call(call).await.unwrap();
+        plugin
+            .call(Call { host: host.clone(), character: host.character("c"), method: "start".into(), params: Value::Null })
+            .await
+            .unwrap();
 
         tokio::time::timeout(Duration::from_secs(2), async {
             while fake.capturing("c") == 0 {
@@ -355,6 +570,41 @@ mod tests {
         })
         .await
         .expect("capture started");
+
+        fake.pass_packets(
+            "c",
+            PacketBatch {
+                packets: vec![Packet {
+                    seq: 1,
+                    time: 0,
+                    direction: PacketDirection::Received,
+                    text: "sayi 1 -1 10 2071 0 0 0 0 0".into(),
+                    blocked: false,
+                    injected: false,
+                }],
+                dropped: 0,
+            },
+        );
+
+        tokio::time::timeout(Duration::from_secs(2), async {
+            let state =
+                plugin.call(Call { host: host.clone(), character: None, method: "overview".into(), params: Value::Null }).await.unwrap();
+            if !state[0]["queued"].as_bool().unwrap_or(false) {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+        })
+        .await
+        .ok();
+
+        plugin.call(Call { host: host.clone(), character: host.character("c"), method: "stop".into(), params: Value::Null }).await.unwrap();
+
+        tokio::time::timeout(Duration::from_secs(2), async {
+            while fake.capturing("c") > 0 {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        })
+        .await
+        .expect("capture stopped");
 
         task.abort();
     }

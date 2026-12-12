@@ -4,19 +4,16 @@
   gap: 16px;
 }
 
+.addRow,
 .actions {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.hint {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
 .state {
   color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .state[data-on] {
@@ -24,7 +21,7 @@
 }
 
 .frame,
-.logCard {
+.card {
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -58,35 +55,50 @@
   border-bottom: none;
 }
 
-.mono {
-  font-family: var(--font-mono);
+.panelCell {
+  background: var(--surface);
+  padding: 14px !important;
 }
 
-.logCard {
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.card {
   padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.logCard h4 {
+.card h4 {
   margin: 0;
   font-size: 0.92rem;
   color: var(--text);
 }
 
-.log {
-  margin: 0;
-  max-height: 360px;
-  overflow: auto;
-  padding: 10px 12px;
-  background: var(--shell);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-sm);
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+}
+
+.numInput {
+  width: 84px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.mono {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: var(--text);
-  white-space: pre-wrap;
-  word-break: break-all;
 }

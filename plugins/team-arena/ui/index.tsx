@@ -1,38 +1,95 @@
 import { definePlugin, usePlugin, usePluginEvents } from '@nosvibebot/plugin-sdk'
-import { Button, Empty, Notice, Toolbar } from '@nosvibebot/ui'
-import { useEffect, useState } from 'react'
+import { Button, Empty, Field, Notice, Select, Switch, Toolbar } from '@nosvibebot/ui'
+import { Fragment, useEffect, useState } from 'react'
 import styles from './styles.module.css'
+
+interface Config {
+  added: boolean
+  targetMatches: number
+  autoEnterLobby: boolean
+  attackWhenCalled: boolean
+  actionDelayMs: number
+}
 
 interface RowSnapshot {
   clientId: string
   characterName: string
   mapId: number
-  playerX: number
-  playerY: number
-  recording: boolean
-  loggedPackets: number
+  running: boolean
+  queued: boolean
+  inMatch: boolean
+  matchesCompleted: number
+  remainingToday?: number
   phase: string
   lastError?: string
+  config: Config
+}
+
+function SettingsPanel({ row, onSave }: { row: RowSnapshot; onSave: (cfg: Config) => void }) {
+  const cfg = row.config
+  const patch = (next: Partial<Config>) => onSave({ ...cfg, ...next })
+
+  return (
+    <div className={styles.panel}>
+      {row.lastError && <Notice tone="bad">{row.lastError}</Notice>}
+      <div className={styles.grid}>
+        <section className={styles.card}>
+          <h4>Matches &amp; entry</h4>
+          <label className={styles.row}>
+            <span>Matches to run (0 = unlimited)</span>
+            <Field
+              type="number"
+              min={0}
+              max={50}
+              mono
+              className={styles.numInput}
+              value={cfg.targetMatches}
+              onChange={(e) => patch({ targetMatches: Math.max(0, Number(e.target.value) || 0) })}
+            />
+          </label>
+          <label className={styles.row}>
+            <span>Auto-enter Individual Arena via Time Circle</span>
+            <Switch checked={cfg.autoEnterLobby} onChange={(e) => patch({ autoEnterLobby: e.target.checked })} />
+          </label>
+        </section>
+
+        <section className={styles.card}>
+          <h4>Combat &amp; timing</h4>
+          <label className={styles.row}>
+            <span>Basic attack when called into ring</span>
+            <Switch checked={cfg.attackWhenCalled} onChange={(e) => patch({ attackWhenCalled: e.target.checked })} />
+          </label>
+          <label className={styles.row}>
+            <span>Action delay (ms)</span>
+            <Field
+              type="number"
+              min={300}
+              max={5000}
+              step={100}
+              mono
+              className={styles.numInput}
+              value={cfg.actionDelayMs}
+              onChange={(e) => patch({ actionDelayMs: Math.max(300, Number(e.target.value) || 900) })}
+            />
+          </label>
+        </section>
+      </div>
+    </div>
+  )
 }
 
 function Page() {
   const plugin = usePlugin()
   const [rows, setRows] = useState<RowSnapshot[]>()
-  const [log, setLog] = useState<string[]>([])
+  const [selectedToAdd, setSelectedToAdd] = useState('')
+  const [expanded, setExpanded] = useState<string | null>(null)
   const [error, setError] = useState<string>()
-
-  const loadLog = () =>
-    plugin.call<string[]>('get_log').then(setLog, (e: Error) => setError(e.message))
 
   useEffect(() => {
     let active = true
     plugin.call<RowSnapshot[]>('overview').then(
       (res) => active && setRows(res),
       (e: Error) => active && setError(e.message),
-    )
-    plugin.call<string[]>('get_log').then(
-      (lines) => active && setLog(lines),
-      () => undefined,
     )
     return () => {
       active = false
@@ -52,33 +109,63 @@ function Page() {
 
   if (rows === undefined) return null
 
+  const addedRows = rows.filter((r) => r.config.added)
+  const availableToAdd = rows.filter((r) => !r.config.added)
+  const addId = availableToAdd.some((r) => r.clientId === selectedToAdd) ? selectedToAdd : (availableToAdd[0]?.clientId ?? '')
+  const runningCount = addedRows.filter((r) => r.running).length
+
   return (
     <div className={styles.page}>
       <Toolbar
         end={
           <div className={styles.actions}>
-            <Button tone="line" onClick={loadLog}>
-              Refresh log
-            </Button>
-            <Button
-              tone="line"
-              onClick={() => plugin.call<string[]>('clear_log').then(setLog, (e: Error) => setError(e.message))}
-            >
-              Clear log
-            </Button>
+            {addedRows.length > 0 && (
+              <>
+                <Button tone="go" disabled={runningCount === addedRows.length} onClick={() => run('set_all_running', { running: true })}>
+                  Start all
+                </Button>
+                <Button tone="stop" disabled={runningCount === 0} onClick={() => run('set_all_running', { running: false })}>
+                  Stop all
+                </Button>
+              </>
+            )}
           </div>
         }
       >
-        <span className={styles.hint}>
-          Saves Arena of Talents packets &amp; entity/skill dumps to <code>plugins/team-arena/data/team-arena.log</code>
-        </span>
+        {availableToAdd.length > 0 ? (
+          <div className={styles.addRow}>
+            <Select value={addId} onChange={(e) => setSelectedToAdd(e.target.value)} aria-label="Character to add">
+              {availableToAdd.map((r) => (
+                <option key={r.clientId} value={r.clientId}>
+                  {r.characterName}
+                </option>
+              ))}
+            </Select>
+            <Button
+              tone="line"
+              onClick={() => {
+                if (!addId) return
+                run('add_character', { clientId: addId })
+                setExpanded(addId)
+              }}
+            >
+              + Add character
+            </Button>
+          </div>
+        ) : (
+          <span className={styles.state} data-on={runningCount > 0 || undefined}>
+            {addedRows.length === 0 ? 'No connected characters' : `${runningCount} of ${addedRows.length} active`}
+          </span>
+        )}
       </Toolbar>
 
       {error && <Notice tone="bad">{error}</Notice>}
 
-      {rows.length === 0 ? (
-        <Empty title="No connected characters">
-          Inject NosVibeBOT into a game client, click Record before entering Arena of Talents, then play a match.
+      {addedRows.length === 0 ? (
+        <Empty title="No characters added to Team Arena">
+          {availableToAdd.length > 0
+            ? 'Pick a character above and click "+ Add character" to run 5 Arena of Talents matches automatically.'
+            : 'Inject NosVibeBOT into a game client first, then add it here.'}
         </Empty>
       ) : (
         <div className={styles.frame}>
@@ -87,57 +174,70 @@ function Page() {
               <tr>
                 <th>Character</th>
                 <th>Status</th>
-                <th>Map / Pos</th>
-                <th>Logged</th>
+                <th>Map</th>
+                <th>Matches</th>
+                <th>Left today</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
-                <tr key={row.clientId}>
-                  <th scope="row">{row.characterName}</th>
-                  <td>
-                    <span className={styles.state} data-on={row.recording || undefined}>
-                      {row.phase}
-                    </span>
-                  </td>
-                  <td className={styles.mono}>
-                    {row.mapId} ({row.playerX}, {row.playerY})
-                  </td>
-                  <td className={styles.mono}>{row.loggedPackets}</td>
-                  <td>
-                    <div className={styles.actions}>
-                      <Button
-                        small
-                        tone={row.recording ? 'stop' : 'go'}
-                        onClick={() => run('toggle_record', { clientId: row.clientId })}
-                      >
-                        {row.recording ? 'Stop' : 'Record'}
-                      </Button>
-                      <Button
-                        small
-                        tone="line"
-                        onClick={() =>
-                          plugin
-                            .call<string[]>('dump_now', { clientId: row.clientId })
-                            .then(setLog, (e: Error) => setError(e.message))
-                        }
-                      >
-                        Dump entities &amp; skills
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+              {addedRows.map((row) => {
+                const isOpen = expanded === row.clientId
+                return (
+                  <Fragment key={row.clientId}>
+                    <tr>
+                      <th scope="row">{row.characterName}</th>
+                      <td>
+                        <span className={styles.state} data-on={row.running || undefined}>
+                          {row.phase}
+                        </span>
+                      </td>
+                      <td className={styles.mono}>{row.mapId}</td>
+                      <td className={styles.mono}>
+                        {row.matchesCompleted} / {row.config.targetMatches || '∞'}
+                      </td>
+                      <td className={styles.mono}>{row.remainingToday ?? '—'}</td>
+                      <td>
+                        <div className={styles.actions}>
+                          <Button
+                            small
+                            tone={row.running ? 'stop' : 'go'}
+                            onClick={() => run(row.running ? 'stop' : 'start', { clientId: row.clientId })}
+                          >
+                            {row.running ? 'Stop' : 'Start'}
+                          </Button>
+                          <Button small tone="line" onClick={() => setExpanded(isOpen ? null : row.clientId)}>
+                            {isOpen ? 'Hide' : 'Settings'}
+                          </Button>
+                          <Button small tone="line" onClick={() => run('reset_stats', { clientId: row.clientId })}>
+                            Reset
+                          </Button>
+                          <Button
+                            small
+                            onClick={() => {
+                              if (isOpen) setExpanded(null)
+                              run('remove_character', { clientId: row.clientId })
+                            }}
+                          >
+                            Remove
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                    {isOpen && (
+                      <tr>
+                        <td colSpan={6} className={styles.panelCell}>
+                          <SettingsPanel row={row} onSave={(config) => run('set_config', { clientId: row.clientId, config })} />
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                )
+              })}
             </tbody>
           </table>
         </div>
       )}
-
-      <section className={styles.logCard}>
-        <h4>Recent log (last 80 lines)</h4>
-        <pre className={styles.log}>{log.length > 0 ? log.join('\n') : 'No log entries yet.'}</pre>
-      </section>
     </div>
   )
 }
