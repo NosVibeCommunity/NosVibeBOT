@@ -123,7 +123,7 @@ impl TeamArenaPlugin {
     }
 
     fn emit_overview(&self, host: &Host) {
-        let _ = host.emit(&self.build_overview(host));
+        let _ = host.emit(self.build_overview(host));
     }
 
     fn update_slot(&self, character: &Character, f: impl FnOnce(&mut ClientSlot)) {

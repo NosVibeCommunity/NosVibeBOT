@@ -21,7 +21,7 @@ pub enum ArenaEvent {
 }
 
 pub fn parse_packet(text: &str, self_id: u32) -> Option<ArenaEvent> {
-    let words: Vec<&str> = text.trim().split_whitespace().collect();
+    let words: Vec<&str> = text.split_whitespace().collect();
     let opcode = *words.first()?;
 
     match opcode {
