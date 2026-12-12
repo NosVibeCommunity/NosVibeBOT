@@ -1,0 +1,5 @@
+name = "Team arena"
+description = "Automates Arena of Talents entry, Tei Ken registration, and multi-match queueing."
+authors = ["@Shiryuu"]
+category = "combat"     # where it stands in the sidebar: combat, farming, utility or developer
+default_enabled = true   # whether it is on until the player turns it off
