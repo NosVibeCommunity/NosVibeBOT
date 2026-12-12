@@ -1,0 +1,5 @@
+name = "Team arena"
+description = "Arena of Talents assistant and packet recorder."
+authors = ["@Shiryuu"]
+category = "combat"     # where it stands in the sidebar: combat, farming, utility or developer
+default_enabled = true   # whether it is on until the player turns it off
