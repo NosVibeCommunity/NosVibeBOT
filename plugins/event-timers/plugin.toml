@@ -1,5 +1,5 @@
 name = "Event timers"
-description = "A page that lists the characters in the game, as they change."
+description = "Live countdown schedule and reminder notifications for periodic NosTale events."
 authors = ["@Shiryuu"]
-# category = "utility"     # where it stands in the sidebar: combat, farming, utility or developer
-# default_enabled = true   # whether it is on until the player turns it off
+category = "utility"     # where it stands in the sidebar: combat, farming, utility or developer
+default_enabled = true   # whether it is on until the player turns it off

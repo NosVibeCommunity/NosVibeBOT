@@ -1,8 +1,7 @@
 # Event timers
 
-What a plugin with a page of its own starts from (`cargo xtask plugin new <id> --page`).
-The page is under Plugins in the sidebar. Replace this with what your plugin does.
+Live countdown schedule and background reminder notifications for periodic NosTale events (Instant Combat, Asgobas' Instant Combat, Rainbow Battle, Sheep Farm / Dodge Meteor / Bushi King Defence Raids, Land of Death, Land of Life, Arena of Talents, Arena of Masters, Combat Arena, and Caligor Raid).
 
-As it stands, the page lists the characters in the game, with their level and map, and keeps
-the list up to date while it is open. That shows how a plugin tells its UI something
-(`host.emit`) and does the work only while somebody looks (`host.listening`).
+- Works completely without injecting any game client.
+- Automatically tracks NosTale server time (`Europe/Berlin` CET/CEST with daylight saving) and displays each event in both server time and the player's own timezone (auto-detected or manual UTC offset).
+- Configurable lead-time alerts (15 min, 5 min, 1 min, at start) with native Windows desktop toasts and sound that work even when NosVibeBOT is in the tray.
